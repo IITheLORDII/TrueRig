@@ -54,12 +54,6 @@ class MorePage extends StatelessWidget {
         _Shortcuts(),
         _Group('Uygulama', [
           (
-            icon: Icons.help_outline_rounded,
-            title: 'Nasıl kullanılır?',
-            subtitle: 'Kısa tanıtımı yeniden göster',
-            to: '/welcome',
-          ),
-          (
             icon: Icons.settings_rounded,
             title: 'Profil ve ayarlar',
             subtitle: 'Görünüm, kayıtlı cihazlar, sık sorulanlar',

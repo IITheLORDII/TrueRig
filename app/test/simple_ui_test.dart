@@ -158,14 +158,14 @@ void main() {
       'Hangisi daha iyi?',
       'Bana bilgisayar öner',
       'Kaydetmeden dene',
-      'Nasıl kullanılır?',
       'Profil ve ayarlar',
     ]) {
       expect(find.text(t), findsOneWidget, reason: t);
     }
+    expect(find.text('Nasıl kullanılır?'), findsNothing);
     // Only buttons, all of the same kind.
     expect(find.byType(FilledButton), findsNothing);
-    expect(find.byType(NavCard), findsNWidgets(5));
+    expect(find.byType(NavCard), findsNWidgets(4));
 
     await tapText(tester, 'Kaydetmeden dene');
     for (final t in ['Model gez', 'PC topla', 'Karşılaştır']) {
