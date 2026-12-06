@@ -147,6 +147,43 @@ void main() {
     expect(find.byTooltip('Geri'), findsWidgets);
   });
 
+  testWidgets('Karşılaştır works without a device of your own', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+    await tapText(tester, 'Hangisi daha iyi?');
+    await tapText(tester, 'Telefon');
+    await tap(tester, find.text('Cihaz seç').first); // left side
+    await search(tester, 'iPhone 15 Pro');
+    await tapText(tester, 'Apple iPhone 15 Pro');
+    expect(find.text('Birinci'), findsOneWidget);
+    await tap(tester, find.text('Cihaz seç').first); // right side
+    await search(tester, 'Pixel 8');
+    await tapText(tester, 'Google Pixel 8');
+    expect(find.text('Kim önde?'), findsOneWidget);
+  });
+
+  testWidgets('the left side can be my device or another one', (
+    tester,
+  ) async {
+    await pumpApp(
+      tester,
+      prefs: await prefsWith({
+        'device.kind': 'phone',
+        'phone.selection': ['pixel-8', 'tensor-g3', '8'],
+      }),
+    );
+    await tapText(tester, 'Hangisi daha iyi?');
+    expect(find.text('Benim'), findsOneWidget);
+    await tap(tester, find.text('Google Pixel 8').first);
+    expect(find.textContaining('Benim telefonum'), findsOneWidget);
+    await tapText(tester, 'Başka bir telefon seç');
+    await search(tester, 'iPhone 15 Pro');
+    await tapText(tester, 'Apple iPhone 15 Pro');
+    expect(find.text('Birinci'), findsOneWidget);
+    expect(find.text('Apple iPhone 15 Pro'), findsWidgets);
+  });
+
   testWidgets('the big buttons fit a small phone with large text', (
     tester,
   ) async {

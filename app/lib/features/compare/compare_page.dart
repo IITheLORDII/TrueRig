@@ -42,6 +42,13 @@ class _ComparePageState extends ConsumerState<ComparePage> {
 
   /// Which saved device is "Benim" per kind (null = the active one).
   final Map<DeviceKind, int> _mine = {};
+
+  /// Left side picked from the catalog instead of the user's own device
+  /// (someone without a computer yet can still compare two).
+  PickedSystem? _leftPc;
+  Phone? _leftPhone;
+  Watch? _leftWatch;
+
   PickedSystem? _otherPc;
 
   /// Hide rows where both sides are equal.
@@ -58,70 +65,121 @@ class _ComparePageState extends ConsumerState<ComparePage> {
     return d.isEmpty ? null : d;
   }
 
-  Future<void> _chooseMine(DeviceKind k) async {
+  bool _leftPicked(DeviceKind k) => switch (k) {
+    DeviceKind.pc => _leftPc != null,
+    DeviceKind.phone => _leftPhone != null,
+    DeviceKind.watch => _leftWatch != null,
+  };
+
+  /// Left side: one of my saved devices, or any other device.
+  Future<void> _chooseLeft(DeviceKind k) async {
     final saved = ref.read(savedDevicesProvider);
     final ctl = ref.read(savedDevicesProvider.notifier);
     final list = saved.of(k);
-    if (list.where((d) => !d.isEmpty).length < 2) {
-      context.go('/devices?kind=${k.name}');
+    final mine = [
+      for (var i = 0; i < list.length; i++)
+        if (!list[i].isEmpty) i,
+    ];
+    const other = -1;
+    final picked = mine.isEmpty
+        ? other
+        : await showOptionSheet<int>(
+            context: context,
+            title: 'Neyi karşılaştıralım?',
+            options: [...mine, other],
+            labelOf: (i) => i == other
+                ? 'Başka bir ${_kindWord(k)} seç'
+                : '${_myWord(k)}: ${ctl.labelOf(k, i)}',
+            selected: _leftPicked(k)
+                ? other
+                : (_mine[k] ?? saved.activeIndex(k)),
+          );
+    if (!mounted || picked == null) return;
+    if (picked != other) {
+      setState(() {
+        _mine[k] = picked;
+        switch (k) {
+          case DeviceKind.pc:
+            _leftPc = null;
+          case DeviceKind.phone:
+            _leftPhone = null;
+          case DeviceKind.watch:
+            _leftWatch = null;
+        }
+      });
       return;
     }
-    final picked = await showOptionSheet<int>(
-      context: context,
-      title: 'Hangi cihazın karşılaştırılsın?',
-      options: [
-        for (var i = 0; i < list.length; i++)
-          if (!list[i].isEmpty) i,
-      ],
-      labelOf: (i) => ctl.labelOf(k, i),
-      selected: _mine[k] ?? saved.activeIndex(k),
-    );
-    if (picked != null) setState(() => _mine[k] = picked);
+    switch (k) {
+      case DeviceKind.pc:
+        final pc = await _pickPc();
+        if (pc != null) setState(() => _leftPc = pc);
+      case DeviceKind.phone:
+        final p = await _pickPhone();
+        if (p != null) setState(() => _leftPhone = p);
+      case DeviceKind.watch:
+        final w = await _pickWatch();
+        if (w != null) setState(() => _leftWatch = w);
+    }
   }
 
-  Future<void> _pickPc() async {
+  /// Right side: always any device.
+  Future<void> _chooseOther(DeviceKind k) async {
+    switch (k) {
+      case DeviceKind.pc:
+        final pc = await _pickPc();
+        if (pc != null) setState(() => _otherPc = pc);
+      case DeviceKind.phone:
+        final p = await _pickPhone();
+        if (p != null) setState(() => _otherPhone = p);
+      case DeviceKind.watch:
+        final w = await _pickWatch();
+        if (w != null) setState(() => _otherWatch = w);
+    }
+  }
+
+  static String _myWord(DeviceKind k) => switch (k) {
+    DeviceKind.pc => 'Benim bilgisayarım',
+    DeviceKind.phone => 'Benim telefonum',
+    DeviceKind.watch => 'Benim saatim',
+  };
+
+  static String _kindWord(DeviceKind k) => switch (k) {
+    DeviceKind.pc => 'bilgisayar',
+    DeviceKind.phone => 'telefon',
+    DeviceKind.watch => 'saat',
+  };
+
+  Future<PickedSystem?> _pickPc() async {
     final how = await showOptionSheet<String>(
       context: context,
-      title: 'Karşılaştırılacak bilgisayar',
+      title: 'Hangi bilgisayar?',
       options: const ['prebuilt', 'parts'],
       labelOf: (o) => o == 'prebuilt'
           ? 'Hazır sistem ya da ilan başlığı'
           : 'İşlemci ve ekran kartı seç',
     );
-    if (!mounted || how == null) return;
+    if (!mounted || how == null) return null;
     if (how == 'prebuilt') {
-      final picked = await context.push<PickedSystem>(
-        '/pick/prebuilt?mode=return',
-      );
-      if (picked != null) setState(() => _otherPc = picked);
-      return;
+      return context.push<PickedSystem>('/pick/prebuilt?mode=return');
     }
     final cpu = await context.push<Part>('/pick/part/cpu?mode=return&for=none');
-    if (!mounted || cpu is! Cpu) return;
+    if (!mounted || cpu is! Cpu) return null;
     final gpu = await context.push<Part>('/pick/part/gpu?mode=return&for=none');
-    if (!mounted || gpu is! Gpu) return;
+    if (!mounted || gpu is! Gpu) return null;
     // Same RAM as the user's PC keeps the comparison about CPU + GPU.
     var build = PcBuild(cpu: cpu, gpu: gpu);
     final ram = ref.read(buildProvider).ram;
     if (ram != null) build = build.withPart(ram);
-    setState(
-      () => _otherPc = PickedSystem(
-        label: '${cpu.model} + ${gpu.model}',
-        build: build,
-        isLaptop: false,
-      ),
+    return PickedSystem(
+      label: '${cpu.model} + ${gpu.model}',
+      build: build,
+      isLaptop: false,
     );
   }
 
-  Future<void> _pickPhone() async {
-    final p = await context.push<Phone>('/pick/phone?mode=compare');
-    if (p != null) setState(() => _otherPhone = p);
-  }
+  Future<Phone?> _pickPhone() => context.push<Phone>('/pick/phone?mode=compare');
 
-  Future<void> _pickWatch() async {
-    final w = await context.push<Watch>('/pick/watch?mode=return');
-    if (w != null) setState(() => _otherWatch = w);
-  }
+  Future<Watch?> _pickWatch() => context.push<Watch>('/pick/watch?mode=return');
 
   @override
   Widget build(BuildContext context) {
@@ -130,11 +188,6 @@ class _ComparePageState extends ConsumerState<ComparePage> {
       DeviceKind.pc => _pc(),
       DeviceKind.phone => _phone(),
       DeviceKind.watch => _watch(),
-    };
-    final pick = switch (kind) {
-      DeviceKind.pc => _pickPc,
-      DeviceKind.phone => _pickPhone,
-      DeviceKind.watch => _pickWatch,
     };
     final sections = c.sections;
 
@@ -159,10 +212,11 @@ class _ComparePageState extends ConsumerState<ComparePage> {
             children: [
               Expanded(
                 child: SideCard(
-                  caption: 'Benim',
-                  name: c.mine ?? "Önce Cihazlarım'dan ekle",
+                  caption: _leftPicked(kind) ? 'Birinci' : 'Benim',
+                  name: c.mine ?? 'Cihaz seç',
                   color: CompareColors.mine(context),
-                  onTap: () => _chooseMine(kind),
+                  highlight: c.mine == null,
+                  onTap: () => _chooseLeft(kind),
                 ),
               ),
               Padding(
@@ -183,7 +237,7 @@ class _ComparePageState extends ConsumerState<ComparePage> {
                   name: c.other ?? 'Cihaz seç',
                   color: CompareColors.other(context),
                   highlight: c.other == null,
-                  onTap: pick,
+                  onTap: () => _chooseOther(kind),
                 ),
               ),
             ],
@@ -193,14 +247,14 @@ class _ComparePageState extends ConsumerState<ComparePage> {
             StatView.empty(
               icon: Icons.compare_arrows_rounded,
               message: c.mine == null
-                  ? 'Önce kendi cihazını ekle, sonra karşılaştıracağın '
-                        'cihazı seç.'
+                  ? 'Kendi cihazını ya da istediğin bir cihazı seç, sonra '
+                        'karşılaştıracağın cihazı seç.'
                   : 'Karşılaştıracağın cihazı seç. Kim hangi konuda önde, '
                         'burada yan yana görünür.',
-              actionLabel: c.mine == null ? 'Cihaz ekle' : 'Cihaz seç',
+              actionLabel: 'Cihaz seç',
               onAction: c.mine == null
-                  ? () => context.go('/devices?kind=${kind.name}')
-                  : pick,
+                  ? () => _chooseLeft(kind)
+                  : () => _chooseOther(kind),
             )
           else ...[
             VerdictCard(
@@ -255,17 +309,20 @@ class _ComparePageState extends ConsumerState<ComparePage> {
 
   _Comparison _pc() {
     final catalog = ref.watch(catalogProvider);
-    final saved = _mineDevice(DeviceKind.pc);
-    final mine = saved == null ? null : pcBuildOf(saved, catalog);
+    final left = _leftPc;
+    final saved = left != null ? null : _mineDevice(DeviceKind.pc);
+    final mine = left?.build ?? (saved == null ? null : pcBuildOf(saved, catalog));
     final settings = ref.watch(analysisSettingsProvider);
     final hasMine = mine != null && mine.cpu != null && mine.gpu != null;
     final other = _otherPc;
-    final prebuiltLabel = saved != null && saved.data[0].isNotEmpty
-        ? saved.data[0]
-        : null;
+    bool isSystem(PickedSystem p) => !p.label.contains(' + ');
+    final prebuiltLabel = left != null
+        ? (isSystem(left) ? left.label : null)
+        : (saved != null && saved.data[0].isNotEmpty ? saved.data[0] : null);
     final mineLabel = !hasMine
         ? null
-        : (saved!.name ??
+        : (left?.label ??
+              saved!.name ??
               prebuiltLabel ??
               '${mine.cpu!.model} + ${mine.gpu!.model}');
 
@@ -273,7 +330,7 @@ class _ComparePageState extends ConsumerState<ComparePage> {
     String? query(String? prebuilt, PcBuild? b) =>
         prebuilt != null ? _systemQuery(prebuilt) : b?.gpu?.model;
 
-    final otherIsSystem = other != null && !other.label.contains(' + ');
+    final otherIsSystem = other != null && isSystem(other);
     return (
       mine: mineLabel,
       mineQuery: hasMine ? query(prebuiltLabel, mine) : null,
@@ -294,16 +351,18 @@ class _ComparePageState extends ConsumerState<ComparePage> {
 
   _Comparison _phone() {
     final catalog = ref.watch(mobileCatalogProvider);
-    final saved = _mineDevice(DeviceKind.phone);
-    final mine = saved == null ? null : phoneSpecOf(saved, catalog);
+    PhoneSpec specOf(Phone p) => PhoneSpec(
+      phone: p,
+      soc: catalog.soc(p.socId)!,
+      ramGb: p.defaultRamGb,
+    );
+    final left = _leftPhone;
+    final saved = left != null ? null : _mineDevice(DeviceKind.phone);
+    final mine = left != null
+        ? specOf(left)
+        : (saved == null ? null : phoneSpecOf(saved, catalog));
     final other = _otherPhone;
-    final otherSpec = other == null
-        ? null
-        : PhoneSpec(
-            phone: other,
-            soc: catalog.soc(other.socId)!,
-            ramGb: other.defaultRamGb,
-          );
+    final otherSpec = other == null ? null : specOf(other);
     return (
       mine: mine?.phone.displayName,
       mineQuery: mine?.phone.displayName,
@@ -318,7 +377,8 @@ class _ComparePageState extends ConsumerState<ComparePage> {
   _Comparison _watch() {
     final catalog = ref.watch(mobileCatalogProvider);
     final saved = _mineDevice(DeviceKind.watch);
-    final mineWatch = saved == null ? null : watchOf(saved, catalog);
+    final mineWatch =
+        _leftWatch ?? (saved == null ? null : watchOf(saved, catalog));
     final pairedId = saved != null && saved.data.length > 1
         ? saved.data[1]
         : '';
