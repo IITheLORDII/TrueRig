@@ -61,7 +61,7 @@ void main() {
     await tapText(tester, 'Ayrıntıları gör');
     await tapText(tester, 'Darboğaz nedir?');
     expect(
-      find.textContaining('Bir parçanın diğerini yavaşlatmasıdır'),
+      find.textContaining('dar bir boğaz oluşturur'),
       findsOneWidget,
     );
   });

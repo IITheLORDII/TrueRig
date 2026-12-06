@@ -37,9 +37,9 @@ extension TermText on Term {
   /// One or two short sentences, no jargon.
   String get body => switch (this) {
     Term.bottleneck =>
-      'Bir parçanın diğerini yavaşlatmasıdır. Geniş bir yol dar bir '
-          'köprüye bağlanırsa trafik köprüde tıkanır; bilgisayarda da en '
-          'yavaş parça hızı belirler. Yeşil sorun yok, sarı biraz kayıp, '
+      'Zayıf parça, güçlü parçalardan gelen işi ancak kendi hızında '
+          'işleyebilir. Bu, bilgi akışında dar bir boğaz oluşturur ve bütün '
+          'bilgisayarı yavaşlatır. Yeşil sorun yok, sarı biraz kayıp, '
           'kırmızı ise paranın bir kısmı boşa gidiyor demek.',
     Term.fps =>
       'Oyunun bir saniyede gösterdiği resim sayısı. Ne kadar yüksekse oyun '

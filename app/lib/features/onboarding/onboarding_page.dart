@@ -104,7 +104,10 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
                     icon: Icons.speed_rounded,
                     title: 'Darboğaz nedir?',
                     lines: const [
-                      'Bir parça, diğerini yavaşlatır.',
+                      'Zayıf parça, güçlü parçalardan gelen işi ancak kendi '
+                          'hızında işleyebilir.',
+                      'Bu, bilgi akışında dar bir boğaz oluşturur ve bütün '
+                          'bilgisayarı yavaşlatır.',
                       'Yeşil iyi, sarı orta, kırmızı kötü.',
                     ],
                     extra: Padding(
