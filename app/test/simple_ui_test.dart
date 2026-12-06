@@ -141,6 +141,17 @@ void main() {
     ]) {
       expect(find.text(t), findsOneWidget, reason: t);
     }
+    // Only buttons, all of the same kind.
+    expect(find.byType(FilledButton), findsNothing);
+    expect(find.byType(NavCard), findsNWidgets(6));
+
+    await tapText(tester, 'Kaydetmeden dene');
+    for (final t in ['Model gez', 'PC topla', 'Karşılaştır']) {
+      expect(find.text(t), findsOneWidget, reason: t);
+    }
+    expect(find.byType(NavigationBar), findsOneWidget);
+    await tap(tester, find.byTooltip('Geri'));
+
     await tapText(tester, 'Hangisi daha iyi?');
     expect(find.byType(ComparePage), findsOneWidget);
     expect(find.byType(NavigationBar), findsOneWidget);

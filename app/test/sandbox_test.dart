@@ -18,6 +18,7 @@ void main() {
     final prefs = await prefsWith({});
     await pumpApp(tester, prefs: prefs);
     await openTab(tester, 'Daha fazla');
+    await tapText(tester, 'Kaydetmeden dene');
     await tapText(tester, 'PC topla');
     expect(find.text('Bilgisayar topla'), findsOneWidget);
 
@@ -38,7 +39,8 @@ void main() {
   testWidgets('compare two phones in the scratch area', (tester) async {
     await pumpApp(tester);
     await openTab(tester, 'Daha fazla');
-    await tap(tester, find.widgetWithText(FilledButton, 'Karşılaştır'));
+    await tapText(tester, 'Kaydetmeden dene');
+    await tapText(tester, 'Karşılaştır');
     await tapText(tester, 'Telefon');
     await tap(tester, find.text('Seç').first);
     await search(tester, 'iPhone 15');

@@ -80,6 +80,7 @@ GoRouter createRouter() => GoRouter(
     _page('/pick/prebuilt', (s) => PrebuiltPickerPage(returnMode: _returns(s))),
     _page('/advisor', (_) => const AdvisorPage()),
     _page('/compare', (_) => const ComparePage()),
+    _page('/try', (_) => const TryPage()),
     _page(kKarneDetailsPath, (_) => const KarneDetailsPage()),
     _page(
       '/analysis/detail',
