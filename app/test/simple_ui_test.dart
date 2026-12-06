@@ -75,6 +75,27 @@ void main() {
     }
   });
 
+  testWidgets('the big buttons show live state', (tester) async {
+    await pumpApp(tester);
+    expect(find.text('Cihazını ekle, notunu gör'), findsOneWidget);
+    expect(find.text('Parçaları tek tek seç'), findsOneWidget);
+  });
+
+  testWidgets('with a PC the buttons show its grade and build progress', (
+    tester,
+  ) async {
+    await pumpApp(tester, build: _GamingPc.new);
+    expect(
+      find.byWidgetPredicate(
+        (w) =>
+            w is Text &&
+            RegExp(r'^PC · (Çok iyi|İdare eder|Zayıf)$').hasMatch(w.data ?? ''),
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('3/4 ana parça seçili'), findsOneWidget);
+  });
+
   testWidgets('each big button leads straight to its place', (tester) async {
     await pumpApp(tester, build: _GamingPc.new);
     for (final (label, page) in [

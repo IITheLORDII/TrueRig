@@ -304,57 +304,107 @@ class BulletRow extends StatelessWidget {
   }
 }
 
-/// Big picture button for the main choices on Ana Sayfa: a large icon over
-/// a short label. No fixed height, so it grows with large text.
-class BigChoiceTile extends StatelessWidget {
+/// Big picture button for the main choices on Ana Sayfa: an icon badge, a
+/// short title, one line that says what happens (or live status) and an
+/// arrow. No fixed height, so it grows with large text; it dips slightly
+/// while pressed.
+class BigChoiceTile extends StatefulWidget {
   const BigChoiceTile({
     super.key,
     required this.icon,
     required this.label,
     required this.onTap,
+    this.hint,
     this.color,
   });
 
   final IconData icon;
   final String label;
+
+  /// One short line under the title: what the button does, or the live
+  /// state ("PC · Çok iyi", "2/4 ana parça seçili").
+  final String? hint;
   final VoidCallback onTap;
   final Color? color;
 
   @override
+  State<BigChoiceTile> createState() => _BigChoiceTileState();
+}
+
+class _BigChoiceTileState extends State<BigChoiceTile> {
+  static const double _pressedScale = 0.97;
+
+  bool _pressed = false;
+
+  void _press(bool down) {
+    if (_pressed != down) setState(() => _pressed = down);
+  }
+
+  @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final c = color ?? theme.colorScheme.primary;
+    final c = widget.color ?? theme.colorScheme.primary;
+    final hint = widget.hint;
+    final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     return Semantics(
       button: true,
-      label: label,
+      label: hint == null ? widget.label : '${widget.label}. $hint',
       excludeSemantics: true,
-      child: Material(
-        color: c.withValues(alpha: 0.12),
-        clipBehavior: Clip.antiAlias,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(Radii.l),
-          side: BorderSide(color: c.withValues(alpha: 0.40)),
-        ),
-        child: InkWell(
-          onTap: onTap,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: kBigTileHeight),
-            child: Padding(
-              padding: const EdgeInsets.all(Space.m),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(icon, size: kBigTileIcon, color: c),
-                  const SizedBox(height: Space.s),
-                  Text(
-                    label,
-                    textAlign: TextAlign.center,
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
+      child: AnimatedScale(
+        scale: _pressed && !reduceMotion ? _pressedScale : 1,
+        duration: Motion.fast,
+        curve: Motion.curve,
+        child: Material(
+          clipBehavior: Clip.antiAlias,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(Radii.l),
+            side: BorderSide(color: c.withValues(alpha: 0.35)),
+          ),
+          color: Color.alphaBlend(
+            c.withValues(alpha: 0.10),
+            theme.colorScheme.surfaceContainerHigh,
+          ),
+          child: InkWell(
+            onTap: widget.onTap,
+            onHighlightChanged: _press,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: kBigTileHeight),
+              child: Padding(
+                padding: const EdgeInsets.all(Space.m),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _IconBadge(icon: widget.icon, color: c),
+                        const Spacer(),
+                        Icon(
+                          Icons.arrow_outward_rounded,
+                          size: IconSizes.s,
+                          color: c.withValues(alpha: 0.8),
+                        ),
+                      ],
                     ),
-                  ),
-                ],
+                    const SizedBox(height: Space.m),
+                    Text(
+                      widget.label,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w800,
+                        height: 1.15,
+                      ),
+                    ),
+                    if (hint != null) ...[
+                      const SizedBox(height: Space.xs),
+                      Text(
+                        hint,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: context.palette.muted,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
               ),
             ),
           ),
@@ -362,6 +412,32 @@ class BigChoiceTile extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Round, softly lit icon badge.
+class _IconBadge extends StatelessWidget {
+  const _IconBadge({required this.icon, required this.color});
+
+  final IconData icon;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: kBigTileIcon,
+    height: kBigTileIcon,
+    decoration: BoxDecoration(
+      shape: BoxShape.circle,
+      gradient: LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [color.withValues(alpha: 0.35), color.withValues(alpha: 0.12)],
+      ),
+      boxShadow: [
+        BoxShadow(color: color.withValues(alpha: 0.25), blurRadius: 12),
+      ],
+    ),
+    child: Icon(icon, color: color, size: IconSizes.m),
+  );
 }
 
 /// Small explanatory note under a section (estimates, sources).
