@@ -27,11 +27,7 @@ LlmEstimate _model(
 
 void main() {
   test('every grade has a word, a colour and dots', () {
-    expect(Grade.values.map((g) => g.word), [
-      'Çok iyi',
-      'İdare eder',
-      'Zayıf',
-    ]);
+    expect(Grade.values.map((g) => g.word), ['Çok iyi', 'İdare eder', 'Zayıf']);
     expect(Grade.values.map((g) => g.dots), [3, 2, 1]);
     expect(Grade.values.map((g) => g.tone), [Tone.good, Tone.warn, Tone.bad]);
   });
@@ -68,8 +64,10 @@ void main() {
     expect(gradeForPhoneTier(PhoneTier.mid), Grade.ok);
     expect(gradeForPhoneTier(PhoneTier.entry), Grade.weak);
 
-    expect(gradeForUsage(const [UsageRating('a', 90), UsageRating('b', 60)]),
-        Grade.great);
+    expect(
+      gradeForUsage(const [UsageRating('a', 90), UsageRating('b', 60)]),
+      Grade.great,
+    );
     expect(gradeForUsage(const [UsageRating('a', 50)]), Grade.ok);
     expect(gradeForUsage(const [UsageRating('a', 30)]), Grade.weak);
 

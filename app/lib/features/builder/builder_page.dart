@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 import 'package:perf_engine/perf_engine.dart';
 
 import 'package:darbogaz/core/theme/tokens.dart';
-import 'package:darbogaz/core/images/part_images.dart';
 import 'package:darbogaz/core/providers.dart';
 import 'package:darbogaz/core/theme/app_theme.dart';
 import 'package:darbogaz/core/widgets/buttons.dart';
@@ -108,13 +107,6 @@ class PcPanel extends ConsumerWidget {
           const SizedBox(height: Space.s),
         ],
         if (build.parts.isNotEmpty) ...[
-          SecondaryButton(
-            expand: true,
-            onPressed: () => context.push('/cart'),
-            icon: Icons.shopping_cart_rounded,
-            label: 'En ucuz nereden alırım?',
-          ),
-          const SizedBox(height: Space.s),
           TertiaryButton(
             label: 'Temizle',
             icon: Icons.restart_alt_rounded,
@@ -264,12 +256,7 @@ class _SlotTile extends ConsumerWidget {
       clipBehavior: Clip.antiAlias,
       child: ListTile(
         contentPadding: const EdgeInsets.symmetric(horizontal: Space.m),
-        leading: PartThumb(
-          imageUrl: selected == null
-              ? null
-              : ref.watch(partImageProvider(selected)),
-          fallbackIcon: category.icon,
-        ),
+        leading: PartThumb(imageUrl: null, fallbackIcon: category.icon),
         title: Text(
           selected?.displayName ?? category.label,
           style: theme.textTheme.titleSmall?.copyWith(

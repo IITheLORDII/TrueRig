@@ -14,7 +14,6 @@ enum Term {
   quant,
   sustained,
   score,
-  mpn,
 }
 
 extension TermText on Term {
@@ -31,7 +30,6 @@ extension TermText on Term {
     Term.quant => 'Q4, Q8 ne demek?',
     Term.sustained => 'Telefon ısınınca ne olur?',
     Term.score => 'Bu puan ne demek?',
-    Term.mpn => 'Parça kodu nedir?',
   };
 
   /// One or two short sentences, no jargon.
@@ -72,8 +70,5 @@ extension TermText on Term {
     Term.score =>
       'Telefonun ne kadar güçlü olduğunu tek sayıda özetler. 75 üstü güçlü, '
           '50–75 orta, 50 altı zayıf.',
-    Term.mpn =>
-      'Üreticinin ürüne verdiği kod. Kutunun üzerinde yazar; mağazada aynı '
-          'ürünü bulmanın en kesin yoludur.',
   };
 }

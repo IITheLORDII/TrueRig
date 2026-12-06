@@ -1,13 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import 'package:darbogaz/core/theme/app_theme.dart';
 import 'package:darbogaz/core/theme/tokens.dart';
 import 'package:darbogaz/core/widgets/cards.dart';
 import 'package:darbogaz/core/widgets/common.dart';
 import 'package:darbogaz/features/compare/compare_metrics.dart';
-import 'package:darbogaz/features/prices/store_list.dart';
 
 /// Fixed colours so "Benim" and "Karşılaştırılan" read the same everywhere.
 abstract final class CompareColors {
@@ -204,111 +201,6 @@ class VerdictCard extends StatelessWidget {
               ),
           ],
         ],
-      ),
-    );
-  }
-}
-
-/// Average store price per side; tapping opens the store list.
-class PriceCompareCard extends StatelessWidget {
-  const PriceCompareCard({
-    super.key,
-    required this.mine,
-    required this.mineQuery,
-    required this.other,
-    required this.otherQuery,
-  });
-
-  final String mine;
-  final String? mineQuery;
-  final String other;
-  final String? otherQuery;
-
-  @override
-  Widget build(BuildContext context) {
-    return SectionCard(
-      title: 'Mağazalarda ortalama fiyat',
-      icon: Icons.sell_rounded,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            child: _PriceSide(
-              name: mine,
-              query: mineQuery,
-              color: CompareColors.mine(context),
-            ),
-          ),
-          const SizedBox(width: Space.s),
-          Expanded(
-            child: _PriceSide(
-              name: other,
-              query: otherQuery,
-              color: CompareColors.other(context),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _PriceSide extends ConsumerWidget {
-  const _PriceSide({
-    required this.name,
-    required this.query,
-    required this.color,
-  });
-
-  final String name;
-  final String? query;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
-    final q = query;
-    final configured = ref.watch(priceRepositoryProvider).isConfigured;
-    final async = q != null && configured
-        ? ref.watch(priceSearchProvider(q))
-        : null;
-    final avg = async?.value?.averagePrice;
-    final Widget value;
-    if (async?.isLoading ?? false) {
-      value = const SkeletonBar(width: 80);
-    } else if (avg != null) {
-      value = Text(
-        formatPrice(avg, async!.value!.currency),
-        style: numberStyle(context, size: 16, color: color),
-      );
-    } else {
-      value = Text(
-        'Mağazalarda gör ›',
-        style: theme.textTheme.labelLarge?.copyWith(color: color),
-      );
-    }
-    return InkWell(
-      borderRadius: BorderRadius.circular(Radii.s),
-      onTap: q == null
-          ? null
-          : () => context.go('/prices?q=${Uri.encodeQueryComponent(q)}'),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: Space.xs),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              name,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.labelSmall?.copyWith(
-                color: context.palette.muted,
-              ),
-            ),
-            const SizedBox(height: 2),
-            value,
-          ],
-        ),
       ),
     );
   }

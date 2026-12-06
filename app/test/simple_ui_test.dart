@@ -11,7 +11,7 @@ import 'package:darbogaz/features/builder/build_visual.dart';
 import 'package:darbogaz/features/compare/compare_page.dart';
 import 'package:darbogaz/features/performance/karne_page.dart';
 import 'package:darbogaz/features/performance/performance_page.dart';
-import 'package:darbogaz/features/prices/prices_page.dart';
+import 'package:darbogaz/features/device/device_page.dart';
 
 import 'support.dart';
 
@@ -60,7 +60,7 @@ void main() {
     for (final t in [
       'Cihazım iyi mi?',
       'Hangisi daha iyi?',
-      'En ucuz nerede?',
+      'Bilgisayarımı topla',
       'Bana bilgisayar öner',
     ]) {
       expect(find.text(t), findsOneWidget, reason: t);
@@ -80,7 +80,7 @@ void main() {
     for (final (label, page) in [
       ('Cihazım iyi mi?', KarnePage),
       ('Hangisi daha iyi?', ComparePage),
-      ('En ucuz nerede?', PricesPage),
+      ('Bilgisayarımı topla', DevicesPage),
       ('Bana bilgisayar öner', AdvisorPage),
     ]) {
       await tapText(tester, label);
@@ -108,7 +108,8 @@ void main() {
     }
     final grades = find.byWidgetPredicate(
       (w) =>
-          w is Text && const ['Çok iyi', 'İdare eder', 'Zayıf'].contains(w.data),
+          w is Text &&
+          const ['Çok iyi', 'İdare eder', 'Zayıf'].contains(w.data),
     );
     expect(grades, findsNWidgets(3));
     expect(_segmented, findsNothing);
@@ -143,7 +144,7 @@ void main() {
     }
     // Only buttons, all of the same kind.
     expect(find.byType(FilledButton), findsNothing);
-    expect(find.byType(NavCard), findsNWidgets(6));
+    expect(find.byType(NavCard), findsNWidgets(5));
 
     await tapText(tester, 'Kaydetmeden dene');
     for (final t in ['Model gez', 'PC topla', 'Karşılaştır']) {
@@ -158,9 +159,7 @@ void main() {
     expect(find.byTooltip('Geri'), findsWidgets);
   });
 
-  testWidgets('Karşılaştır works without a device of your own', (
-    tester,
-  ) async {
+  testWidgets('Karşılaştır works without a device of your own', (tester) async {
     await pumpApp(tester);
     await tapText(tester, 'Hangisi daha iyi?');
     await tapText(tester, 'Telefon');
@@ -174,9 +173,7 @@ void main() {
     expect(find.text('Kim önde?'), findsOneWidget);
   });
 
-  testWidgets('the left side can be my device or another one', (
-    tester,
-  ) async {
+  testWidgets('the left side can be my device or another one', (tester) async {
     await pumpApp(
       tester,
       prefs: await prefsWith({

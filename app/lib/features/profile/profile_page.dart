@@ -66,13 +66,6 @@ class ProfilePage extends ConsumerWidget {
                 Explain.term(Term.fps),
                 const SizedBox(height: Space.s),
                 const Explain(
-                  question: 'Fiyatlar nereden geliyor?',
-                  answer:
-                      'Mağazaların herkese açık sayfalarından günde bir kez '
-                      'toplanır. Son fiyat için mağazaya bak.',
-                ),
-                const SizedBox(height: Space.s),
-                const Explain(
                   question: 'Bu sayılar ne kadar doğru?',
                   answer: kEstimateDisclaimer,
                 ),

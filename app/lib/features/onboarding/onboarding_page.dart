@@ -100,8 +100,6 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
                       'Parçaların uyumunu denetler, sistemi yavaşlatan '
                           'parçayı belirler.',
                       'İki cihazı tarafsız ölçütlerle karşılaştırır.',
-                      'Mağaza fiyatlarını tek ekranda toplayarak en uygun '
-                          'teklifi sunar.',
                     ],
                   ),
                   _TourPage(

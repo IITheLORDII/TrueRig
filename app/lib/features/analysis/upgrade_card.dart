@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:perf_engine/perf_engine.dart';
 
 import 'package:darbogaz/core/providers.dart';
@@ -61,9 +60,6 @@ class UpgradeCard extends ConsumerWidget {
                 trailing: Text(
                   '+%${o.gainPercent.round()}',
                   style: numberStyle(context, size: 15, color: palette.good),
-                ),
-                onTap: () => context.go(
-                  '/prices?q=${Uri.encodeQueryComponent(o.part.mpn ?? o.part.displayName)}',
                 ),
               ),
             Text(

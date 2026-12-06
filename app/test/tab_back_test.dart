@@ -26,7 +26,7 @@ void main() {
 
   testWidgets('Android back key steps back through tabs', (tester) async {
     await pumpApp(tester);
-    await openTab(tester, 'Parça Ara');
+    await openTab(tester, 'Daha fazla');
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(onHome(tester), isTrue);
@@ -64,7 +64,7 @@ void main() {
 
   testWidgets('home button on inner pages goes to Ana Sayfa', (tester) async {
     await pumpApp(tester);
-    await openTab(tester, 'Parça Ara');
+    await openTab(tester, 'Daha fazla');
     await tap(tester, find.byTooltip('Profil ve ayarlar'));
     await tap(tester, find.byTooltip('Ana Sayfa'));
     expect(onHome(tester), isTrue);

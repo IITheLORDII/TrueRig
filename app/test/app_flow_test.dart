@@ -36,7 +36,7 @@ void main() {
       'Saatim eklenmedi',
       'Cihazım iyi mi?',
       'Hangisi daha iyi?',
-      'En ucuz nerede?',
+      'Bilgisayarımı topla',
       'Bana bilgisayar öner',
     ]) {
       expect(find.text(t), findsWidgets, reason: t);
@@ -60,10 +60,7 @@ void main() {
     await tapText(tester, 'Ryzen 5 5600 + GeForce RTX 4090');
     await tapText(tester, 'Ayrıntıları gör');
     await tapText(tester, 'Darboğaz nedir?');
-    expect(
-      find.textContaining('dar bir boğaz oluşturur'),
-      findsOneWidget,
-    );
+    expect(find.textContaining('dar bir boğaz oluşturur'), findsOneWidget);
   });
 
   testWidgets('Cihazlarım: Bilgisayarım section edits the PC', (tester) async {
@@ -88,7 +85,11 @@ void main() {
     await tapText(tester, 'Ryzen 5 5600 + GeForce RTX 4090');
     // Plain answer and grades first; numbers wait under the details.
     expect(find.text('İşlemcin ekran kartını yavaşlatıyor'), findsOneWidget);
-    for (final t in ['Oyunlar', 'Ödev ve programlar', 'Yapay zekâ (LLM-local)']) {
+    for (final t in [
+      'Oyunlar',
+      'Ödev ve programlar',
+      'Yapay zekâ (LLM-local)',
+    ]) {
       expect(find.text(t), findsOneWidget, reason: t);
     }
     expect(find.text('Bazı parçalar birbirine uymuyor'), findsOneWidget);
@@ -205,25 +206,6 @@ void main() {
     addTearDown(restored.dispose);
     expect(restored.read(activeDeviceProvider), DeviceKind.phone);
     expect(restored.read(phoneSpecProvider)?.soc.id, 'tensor-g3');
-  });
-
-  testWidgets('prices: search, store links and recent searches', (
-    tester,
-  ) async {
-    await pumpApp(tester);
-    await openTab(tester, 'Parça Ara');
-    await tester.enterText(find.byType(TextField), 'rtx 4070 super');
-    await tester.testTextInput.receiveAction(TextInputAction.search);
-    await tester.pumpAndSettle();
-    expect(find.text('NVIDIA GeForce RTX 4070 Super'), findsOneWidget);
-    expect(find.text('Akakçe'), findsOneWidget);
-
-    // The close button on the product card clears the selection.
-    await tap(tester, find.byTooltip('Seçimi kaldır'));
-    expect(find.text('NVIDIA GeForce RTX 4070 Super'), findsNothing);
-    expect(find.byTooltip('Seçimi kaldır'), findsNothing);
-    expect(find.text('SON ARAMALAR'), findsOneWidget);
-    expect(find.text('rtx 4070 super'), findsOneWidget);
   });
 
   testWidgets('profile opens from the app bar', (tester) async {

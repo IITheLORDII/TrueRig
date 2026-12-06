@@ -8,8 +8,6 @@
 		<string>$(DEVELOPMENT_LANGUAGE)</string>
 		<key>CFBundleDisplayName</key>
 		<string>TrueRig</string>
-		<key>NSCameraUsageDescription</key>
-		<string>Parça kutusundaki barkodu veya seri numarasını okuyup fiyat aramak için kamera kullanılır.</string>
 		<key>CFBundleExecutable</key>
 		<string>$(EXECUTABLE_NAME)</string>
 		<key>CFBundleIdentifier</key>

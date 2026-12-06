@@ -115,16 +115,15 @@ class AppTab {
   final IconData activeIcon;
 }
 
-/// The five main sections, in bottom bar order, with their addresses.
+/// The main sections, in bottom bar order, with their addresses.
 const kAppTabs = [
   AppTab('Ana Sayfa', Icons.home_outlined, Icons.home_rounded),
   AppTab('Cihazlarım', Icons.devices_outlined, Icons.devices_rounded),
   AppTab('Karne', Icons.assignment_outlined, Icons.assignment_rounded),
-  AppTab('Parça Ara', Icons.sell_outlined, Icons.sell_rounded),
   AppTab('Daha fazla', Icons.grid_view_outlined, Icons.grid_view_rounded),
 ];
 
-const kTabPaths = ['/home', '/devices', '/analysis', '/prices', '/more'];
+const kTabPaths = ['/home', '/devices', '/analysis', '/more'];
 
 class AppBottomBar extends StatelessWidget {
   const AppBottomBar({

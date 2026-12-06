@@ -86,10 +86,10 @@ class HomeHeroCard extends ConsumerWidget {
           const SizedBox(height: Space.m),
           _ChoiceRow(
             first: BigChoiceTile(
-              icon: Icons.sell_rounded,
-              label: 'En ucuz nerede?',
+              icon: Icons.handyman_rounded,
+              label: 'Bilgisayarımı topla',
               color: p.warn,
-              onTap: () => context.go('/prices'),
+              onTap: () => context.go('/devices?kind=pc'),
             ),
             second: BigChoiceTile(
               icon: Icons.lightbulb_rounded,

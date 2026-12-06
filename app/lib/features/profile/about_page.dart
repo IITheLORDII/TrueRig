@@ -62,8 +62,7 @@ class AboutPage extends StatelessWidget {
               '$kAppName; bilgisayarının, telefonunun ve saatinin ne kadar '
               'iyi olduğunu sade bir karneyle gösterir. Parçaların birbirine '
               'uyup uymadığını kontrol eder, oyunlarda ve programlarda nasıl '
-              'çalışacağını tahmin eder, iki cihazı karşılaştırır ve mağaza '
-              'fiyatlarını tek yerde toplar.',
+              'çalışacağını tahmin eder ve iki cihazı karşılaştırır.',
               style: theme.textTheme.bodyMedium,
             ),
           ),
@@ -81,9 +80,7 @@ class AboutPage extends StatelessWidget {
           ),
           const SizedBox(height: Space.xl),
           Text(
-            '$kEstimateDisclaimer Fiyatlar mağazaların herkese açık '
-            'sayfalarından alınır; $kAppName hiçbir mağazayla iş birliği '
-            'yapmaz ve senin yerine satın alma yapmaz.',
+            kEstimateDisclaimer,
             textAlign: TextAlign.center,
             style: theme.textTheme.bodySmall?.copyWith(color: muted),
           ),

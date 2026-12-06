@@ -8,13 +8,7 @@ import 'support.dart';
 /// Design rules every main screen must keep: at most one primary button,
 /// tap targets of at least 48 px, and no overflow with large text.
 void main() {
-  const tabs = [
-    'Ana Sayfa',
-    'Cihazlarım',
-    'Karne',
-    'Parça Ara',
-    'Daha fazla',
-  ];
+  const tabs = ['Ana Sayfa', 'Cihazlarım', 'Karne', 'Daha fazla'];
 
   testWidgets('each tab has at most one primary button', (tester) async {
     await pumpApp(tester);

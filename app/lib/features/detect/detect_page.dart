@@ -11,7 +11,6 @@ import 'package:url_launcher/url_launcher.dart';
 
 import 'package:darbogaz/core/widgets/page_nav.dart';
 import 'package:darbogaz/core/devices.dart';
-import 'package:darbogaz/core/images/part_images.dart';
 import 'package:darbogaz/core/theme/app_theme.dart';
 import 'package:darbogaz/core/widgets/app_controls.dart';
 import 'package:darbogaz/core/widgets/buttons.dart';
@@ -219,10 +218,7 @@ class _ResultCard extends ConsumerWidget {
             if (build.partFor(c) case final part?)
               ListTile(
                 contentPadding: EdgeInsets.zero,
-                leading: PartThumb(
-                  imageUrl: ref.watch(partImageProvider(part)),
-                  fallbackIcon: c.icon,
-                ),
+                leading: PartThumb(imageUrl: null, fallbackIcon: c.icon),
                 title: Text(part.displayName),
                 subtitle: Text(c.label),
                 trailing: Icon(Icons.check_circle_rounded, color: palette.good),

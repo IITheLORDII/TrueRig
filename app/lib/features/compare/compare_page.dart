@@ -22,9 +22,7 @@ import 'package:darbogaz/features/compare/compare_widgets.dart';
 /// Everything needed to draw one comparison.
 typedef _Comparison = ({
   String? mine,
-  String? mineQuery,
   String? other,
-  String? otherQuery,
   List<CompareSection>? sections,
 });
 
@@ -177,7 +175,8 @@ class _ComparePageState extends ConsumerState<ComparePage> {
     );
   }
 
-  Future<Phone?> _pickPhone() => context.push<Phone>('/pick/phone?mode=compare');
+  Future<Phone?> _pickPhone() =>
+      context.push<Phone>('/pick/phone?mode=compare');
 
   Future<Watch?> _pickWatch() => context.push<Watch>('/pick/watch?mode=return');
 
@@ -263,13 +262,6 @@ class _ComparePageState extends ConsumerState<ComparePage> {
               wins: countWins(sections),
               highlights: topDifferences(sections),
             ),
-            const SizedBox(height: Space.s),
-            PriceCompareCard(
-              mine: c.mine!,
-              mineQuery: c.mineQuery,
-              other: c.other!,
-              otherQuery: c.otherQuery,
-            ),
             const SizedBox(height: Space.cardGap),
             // Every number side by side, for the curious.
             MoreDetails(
@@ -304,20 +296,17 @@ class _ComparePageState extends ConsumerState<ComparePage> {
     ];
   }
 
-  /// Product name used for the store search ("Casper Excalibur G770").
-  static String _systemQuery(String label) => label.split(' · ').first;
-
   _Comparison _pc() {
     final catalog = ref.watch(catalogProvider);
     final left = _leftPc;
     final saved = left != null ? null : _mineDevice(DeviceKind.pc);
-    final mine = left?.build ?? (saved == null ? null : pcBuildOf(saved, catalog));
+    final mine =
+        left?.build ?? (saved == null ? null : pcBuildOf(saved, catalog));
     final settings = ref.watch(analysisSettingsProvider);
     final hasMine = mine != null && mine.cpu != null && mine.gpu != null;
     final other = _otherPc;
-    bool isSystem(PickedSystem p) => !p.label.contains(' + ');
     final prebuiltLabel = left != null
-        ? (isSystem(left) ? left.label : null)
+        ? null
         : (saved != null && saved.data[0].isNotEmpty ? saved.data[0] : null);
     final mineLabel = !hasMine
         ? null
@@ -325,19 +314,9 @@ class _ComparePageState extends ConsumerState<ComparePage> {
               saved!.name ??
               prebuiltLabel ??
               '${mine.cpu!.model} + ${mine.gpu!.model}');
-
-    /// Ready-made systems are searched by name; hand-picked builds by GPU.
-    String? query(String? prebuilt, PcBuild? b) =>
-        prebuilt != null ? _systemQuery(prebuilt) : b?.gpu?.model;
-
-    final otherIsSystem = other != null && isSystem(other);
     return (
       mine: mineLabel,
-      mineQuery: hasMine ? query(prebuiltLabel, mine) : null,
       other: other?.label,
-      otherQuery: other == null
-          ? null
-          : query(otherIsSystem ? other.label : null, other.build),
       sections: hasMine && other != null
           ? comparePcs(
               mine,
@@ -351,11 +330,8 @@ class _ComparePageState extends ConsumerState<ComparePage> {
 
   _Comparison _phone() {
     final catalog = ref.watch(mobileCatalogProvider);
-    PhoneSpec specOf(Phone p) => PhoneSpec(
-      phone: p,
-      soc: catalog.soc(p.socId)!,
-      ramGb: p.defaultRamGb,
-    );
+    PhoneSpec specOf(Phone p) =>
+        PhoneSpec(phone: p, soc: catalog.soc(p.socId)!, ramGb: p.defaultRamGb);
     final left = _leftPhone;
     final saved = left != null ? null : _mineDevice(DeviceKind.phone);
     final mine = left != null
@@ -365,9 +341,7 @@ class _ComparePageState extends ConsumerState<ComparePage> {
     final otherSpec = other == null ? null : specOf(other);
     return (
       mine: mine?.phone.displayName,
-      mineQuery: mine?.phone.displayName,
       other: other?.displayName,
-      otherQuery: other?.displayName,
       sections: mine != null && otherSpec != null
           ? comparePhones(mine, otherSpec, currentYear: DateTime.now().year)
           : null,
@@ -392,9 +366,7 @@ class _ComparePageState extends ConsumerState<ComparePage> {
     final otherReport = other == null ? null : compat.check(other, phone);
     return (
       mine: mineWatch?.displayName,
-      mineQuery: mineWatch?.displayName,
       other: other?.displayName,
-      otherQuery: other?.displayName,
       sections: mine != null && otherReport != null
           ? compareWatches(mine, otherReport)
           : null,

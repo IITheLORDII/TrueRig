@@ -6,7 +6,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:darbogaz/features/advisor/advisor_page.dart';
 import 'package:darbogaz/features/analysis/fps_detail_page.dart';
 import 'package:darbogaz/core/router/tab_back.dart';
-import 'package:darbogaz/features/cart/cart_page.dart';
 import 'package:darbogaz/features/onboarding/onboarding_page.dart';
 import 'package:darbogaz/core/devices.dart';
 import 'package:darbogaz/core/widgets/app_controls.dart';
@@ -21,8 +20,6 @@ import 'package:darbogaz/features/more/more_page.dart';
 import 'package:darbogaz/features/performance/karne_page.dart';
 import 'package:darbogaz/features/performance/performance_page.dart';
 import 'package:darbogaz/features/phone/phone_picker_page.dart';
-import 'package:darbogaz/features/prices/prices_page.dart';
-import 'package:darbogaz/features/prices/scanner_page.dart';
 import 'package:darbogaz/features/profile/about_page.dart';
 import 'package:darbogaz/features/profile/profile_page.dart';
 import 'package:darbogaz/features/splash/splash_page.dart';
@@ -92,10 +89,6 @@ GoRouter createRouter() => GoRouter(
       ),
     ),
     _page(
-      '/cart',
-      (s) => CartPage(fromSandbox: s.uri.queryParameters['src'] == 'sandbox'),
-    ),
-    _page(
       '/sandbox',
       (s) => SandboxPage(
         initialTab: s.uri.queryParameters['tab'],
@@ -106,6 +99,10 @@ GoRouter createRouter() => GoRouter(
     GoRoute(path: '/build', redirect: (_, _) => '/home'),
     GoRoute(path: '/device', redirect: (_, _) => '/home'),
     GoRoute(path: '/performance', redirect: (_, _) => '/analysis'),
+    // The price search was removed; its old links open Ana Sayfa.
+    GoRoute(path: '/prices', redirect: (_, _) => '/home'),
+    GoRoute(path: '/prices/scan', redirect: (_, _) => '/home'),
+    GoRoute(path: '/cart', redirect: (_, _) => '/home'),
     StatefulShellRoute.indexedStack(
       builder: (context, state, shell) => _Shell(shell: shell),
       branches: [
@@ -125,23 +122,6 @@ GoRouter createRouter() => GoRouter(
         StatefulShellBranch(
           routes: [
             GoRoute(path: '/analysis', builder: (_, _) => const KarnePage()),
-          ],
-        ),
-        StatefulShellBranch(
-          routes: [
-            GoRoute(
-              path: '/prices',
-              builder: (_, state) => PricesPage(
-                initialQuery: state.uri.queryParameters['q'] ?? '',
-              ),
-              routes: [
-                GoRoute(
-                  path: 'scan',
-                  parentNavigatorKey: _rootKey,
-                  builder: (_, _) => const ScannerPage(),
-                ),
-              ],
-            ),
           ],
         ),
         StatefulShellBranch(

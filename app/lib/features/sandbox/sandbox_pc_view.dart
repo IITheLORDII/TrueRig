@@ -111,12 +111,6 @@ class SandboxPcEditor extends ConsumerWidget {
                 onTap: () => _pickPart(context, ref, c),
               );
             }(),
-          if (pc.build.parts.isNotEmpty)
-            TertiaryButton(
-              onPressed: () => context.push('/cart?src=sandbox'),
-              icon: Icons.shopping_cart_rounded,
-              label: 'Sepeti hazırla: nereden en ucuza?',
-            ),
         ],
       ),
     );

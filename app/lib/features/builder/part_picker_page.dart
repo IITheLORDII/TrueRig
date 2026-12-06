@@ -6,7 +6,6 @@ import 'package:perf_engine/perf_engine.dart';
 import 'package:darbogaz/core/widgets/page_nav.dart';
 import 'package:darbogaz/features/sandbox/sandbox_state.dart';
 import 'package:darbogaz/core/devices.dart';
-import 'package:darbogaz/core/images/part_images.dart';
 import 'package:darbogaz/core/providers.dart';
 import 'package:darbogaz/core/theme/tokens.dart';
 import 'package:darbogaz/core/widgets/buttons.dart';
@@ -184,10 +183,7 @@ class _PartRow extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final price = row.part.refPriceUsd;
     return PickerTile(
-      leading: PartThumb(
-        imageUrl: ref.watch(partImageProvider(row.part)),
-        fallbackIcon: row.part.category.icon,
-      ),
+      leading: PartThumb(imageUrl: null, fallbackIcon: row.part.category.icon),
       title: row.part.displayName,
       subtitle: partSubtitle(row.part),
       warning: row.errors.isEmpty ? null : row.errors.first,

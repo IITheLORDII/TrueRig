@@ -11,12 +11,7 @@ import 'package:darbogaz/core/widgets/page_nav.dart';
 import 'package:darbogaz/core/widgets/profile_action.dart';
 
 /// One button of the "Daha fazla" lists.
-typedef _Item = ({
-  IconData icon,
-  String title,
-  String subtitle,
-  String to,
-});
+typedef _Item = ({IconData icon, String title, String subtitle, String to});
 
 /// "Daha fazla" tab: everything that is not used every day, grouped under
 /// small headings, every entry the same kind of button.
@@ -51,7 +46,8 @@ class MorePage extends StatelessWidget {
           (
             icon: Icons.science_rounded,
             title: 'Kaydetmeden dene',
-            subtitle: 'Model gez, PC topla, karşılaştır. Hiçbir şey kaydedilmez.',
+            subtitle:
+                'Model gez, PC topla, karşılaştır. Hiçbir şey kaydedilmez.',
             to: '/try',
           ),
         ]),
@@ -75,28 +71,21 @@ class MorePage extends StatelessWidget {
   );
 }
 
-/// The one shortcut that fits the platform: barcode in the store app,
-/// recognising this computer on the website.
+/// Recognising this computer works only on the website.
 class _Shortcuts extends StatelessWidget {
   const _Shortcuts();
 
   @override
-  Widget build(BuildContext context) => _Group('Kısayollar', [
-    if (isStoreApp)
-      (
-        icon: Icons.qr_code_scanner_rounded,
-        title: 'Kutudaki barkodu tara',
-        subtitle: 'Ürünün fiyatlarını hemen gör',
-        to: '/prices/scan',
-      )
-    else
-      (
-        icon: Icons.radar_rounded,
-        title: 'Bu bilgisayarı otomatik tanı',
-        subtitle: 'Parçaları senin yerine bulalım',
-        to: '/detect',
-      ),
-  ]);
+  Widget build(BuildContext context) => isStoreApp
+      ? const SizedBox.shrink()
+      : const _Group('Kısayollar', [
+          (
+            icon: Icons.radar_rounded,
+            title: 'Bu bilgisayarı otomatik tanı',
+            subtitle: 'Parçaları senin yerine bulalım',
+            to: '/detect',
+          ),
+        ]);
 }
 
 /// A small heading and its buttons.

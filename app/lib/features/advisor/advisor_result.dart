@@ -6,23 +6,20 @@ import 'package:go_router/go_router.dart';
 import 'package:perf_engine/perf_engine.dart';
 
 import 'package:darbogaz/core/devices.dart';
+import 'package:darbogaz/core/money.dart';
 import 'package:darbogaz/core/providers.dart';
 import 'package:darbogaz/core/theme/app_theme.dart';
 import 'package:darbogaz/core/theme/tokens.dart';
 import 'package:darbogaz/core/widgets/buttons.dart';
 import 'package:darbogaz/core/widgets/cards.dart';
 import 'package:darbogaz/core/widgets/common.dart';
-import 'package:darbogaz/core/widgets/flow.dart';
-import 'package:darbogaz/features/prices/store_list.dart';
 import 'package:darbogaz/features/sandbox/sandbox_state.dart';
 
 /// "~28.200 TL": estimates rounded to hundreds (no false precision).
-String roughTl(double v) =>
-    '~${formatPrice((v / 100).round() * 100.0, 'TRY').replaceAll(' TRY', '')} TL';
+String roughTl(double v) => '~${formatTl((v / 100).round() * 100.0)}';
 
-String budgetLabel(double? b) => b == null
-    ? 'Bilmiyorum / fark etmez'
-    : '${formatPrice(b, 'TRY').replaceAll(' TRY', '')} TL\'ye kadar';
+String budgetLabel(double? b) =>
+    b == null ? 'Bilmiyorum / fark etmez' : '${formatTl(b)}\'ye kadar';
 
 /// Advisor results: fitting systems, then the traps to avoid.
 class AdvisorResult extends ConsumerWidget {
@@ -37,19 +34,10 @@ class AdvisorResult extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final rate = ref.watch(usdTryProvider);
-    return rate.when(
-      loading: () => const StatView.loading(lines: 6),
-      error: (_, _) => _body(context, ref, kFallbackUsdTry),
-      data: (r) => _body(context, ref, r),
-    );
-  }
-
-  Widget _body(BuildContext context, WidgetRef ref, double usdTry) {
     final advice = const PurchaseAdvisor().advise(
       profile,
       ref.read(catalogProvider),
-      usdTry: usdTry,
+      usdTry: kUsdTry,
     );
     final theme = Theme.of(context);
     return ListView(
@@ -97,9 +85,8 @@ class AdvisorResult extends ConsumerWidget {
         const ExplainNote(
           question: 'Fiyatlar nasıl hesaplandı?',
           answer:
-              'Bunlar tahmini fiyatlardır: ürünün liste fiyatı bugünkü dolar '
-              'kuruyla çevrildi, vergiler eklendi. Gerçek fiyat için '
-              '"Fiyatlara bak"a dokun.',
+              'Bunlar tahmini fiyatlardır: ürünün liste fiyatı dolar kuruyla '
+              'çevrildi, vergiler eklendi. Mağaza fiyatları farklı olabilir.',
         ),
         const SizedBox(height: Space.l),
         TertiaryButton(
@@ -158,23 +145,14 @@ class _OptionCard extends ConsumerWidget {
             points: _reasons(option.why),
           ),
           const SizedBox(height: Space.m),
-          ActionRow(
-            secondary: TertiaryButton(
-              label: 'Karnesini gör',
-              icon: Icons.speed_rounded,
-              onPressed: () {
-                _toSandbox(ref);
-                context.push('/sandbox?tab=pc');
-              },
-            ),
-            primary: SecondaryButton(
-              label: 'Fiyatlara bak',
-              icon: Icons.sell_rounded,
-              onPressed: () {
-                _toSandbox(ref);
-                context.push('/cart?src=sandbox');
-              },
-            ),
+          SecondaryButton(
+            expand: true,
+            label: 'Karnesini gör',
+            icon: Icons.assignment_rounded,
+            onPressed: () {
+              _toSandbox(ref);
+              context.push('/sandbox?tab=pc');
+            },
           ),
         ],
       ),
