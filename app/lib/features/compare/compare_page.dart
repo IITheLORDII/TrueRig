@@ -38,7 +38,8 @@ class _ComparePageState extends ConsumerState<ComparePage> {
   /// Own device-type choice; starts at the active device.
   DeviceKind? _kind;
 
-  /// Which saved device is "Benim" per kind (null = the active one).
+  /// Which saved device is "Benim" per kind. Nothing is filled in until
+  /// the user picks: their own device or any other one.
   final Map<DeviceKind, int> _mine = {};
 
   /// Left side picked from the catalog instead of the user's own device
@@ -57,8 +58,9 @@ class _ComparePageState extends ConsumerState<ComparePage> {
   SavedDevice? _mineDevice(DeviceKind k) {
     final saved = ref.watch(savedDevicesProvider);
     final list = saved.of(k);
-    if (list.isEmpty) return null;
-    final i = (_mine[k] ?? saved.activeIndex(k)).clamp(0, list.length - 1);
+    final chosen = _mine[k];
+    if (list.isEmpty || chosen == null) return null;
+    final i = chosen.clamp(0, list.length - 1);
     final d = list[i];
     return d.isEmpty ? null : d;
   }
@@ -79,20 +81,24 @@ class _ComparePageState extends ConsumerState<ComparePage> {
         if (!list[i].isEmpty) i,
     ];
     const other = -1;
-    final picked = mine.isEmpty
-        ? other
-        : await showOptionSheet<int>(
-            context: context,
-            title: 'Neyi karşılaştıralım?',
-            options: [...mine, other],
-            labelOf: (i) => i == other
-                ? 'Başka bir ${_kindWord(k)} seç'
-                : '${_myWord(k)}: ${ctl.labelOf(k, i)}',
-            selected: _leftPicked(k)
-                ? other
-                : (_mine[k] ?? saved.activeIndex(k)),
-          );
+    const addMine = -2;
+    final picked = await showOptionSheet<int>(
+      context: context,
+      title: 'Neyi karşılaştıralım?',
+      // With no device of my own yet, offer to add one.
+      options: [if (mine.isEmpty) addMine else ...mine, other],
+      labelOf: (i) => switch (i) {
+        other => 'Başka bir ${_kindWord(k)} seç',
+        addMine => '${_myWord(k)} (henüz eklenmedi)',
+        _ => '${_myWord(k)}: ${ctl.labelOf(k, i)}',
+      },
+      selected: _leftPicked(k) ? other : _mine[k],
+    );
     if (!mounted || picked == null) return;
+    if (picked == addMine) {
+      context.go('/devices?kind=${k.name}');
+      return;
+    }
     if (picked != other) {
       setState(() {
         _mine[k] = picked;
@@ -211,7 +217,9 @@ class _ComparePageState extends ConsumerState<ComparePage> {
             children: [
               Expanded(
                 child: SideCard(
-                  caption: _leftPicked(kind) ? 'Birinci' : 'Benim',
+                  caption: _mine.containsKey(kind) && !_leftPicked(kind)
+                      ? 'Benim'
+                      : 'Birinci',
                   name: c.mine ?? 'Cihaz seç',
                   color: CompareColors.mine(context),
                   highlight: c.mine == null,

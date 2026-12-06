@@ -185,6 +185,8 @@ void main() {
     await tapText(tester, 'Hangisi daha iyi?');
     await tapText(tester, 'Telefon');
     await tap(tester, find.text('Cihaz seç').first); // left side
+    expect(find.text('Benim telefonum (henüz eklenmedi)'), findsOneWidget);
+    await tapText(tester, 'Başka bir telefon seç');
     await search(tester, 'iPhone 15 Pro');
     await tapText(tester, 'Apple iPhone 15 Pro');
     expect(find.text('Birinci'), findsOneWidget);
@@ -203,9 +205,14 @@ void main() {
       }),
     );
     await tapText(tester, 'Hangisi daha iyi?');
+    // My saved phone is not filled in by itself.
+    expect(find.text('Google Pixel 8'), findsNothing);
+    await tap(tester, find.text('Cihaz seç').first);
+    await tap(tester, find.textContaining('Benim telefonum:'));
     expect(find.text('Benim'), findsOneWidget);
+    expect(find.text('Google Pixel 8'), findsWidgets);
+
     await tap(tester, find.text('Google Pixel 8').first);
-    expect(find.textContaining('Benim telefonum'), findsOneWidget);
     await tapText(tester, 'Başka bir telefon seç');
     await search(tester, 'iPhone 15 Pro');
     await tapText(tester, 'Apple iPhone 15 Pro');

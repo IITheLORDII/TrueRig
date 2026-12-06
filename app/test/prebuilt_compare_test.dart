@@ -101,7 +101,10 @@ void main() {
       }),
     );
     await _tap(tester, find.text('Hangisi daha iyi?'));
-    await _tap(tester, find.text('Cihaz seç'));
+    // Nothing is filled in until the user picks their own device.
+    await _tap(tester, find.text('Cihaz seç').first);
+    await _tap(tester, find.textContaining('Benim telefonum:'));
+    await _tap(tester, find.text('Cihaz seç').first);
     await _search(tester, 'iPhone 16 Pro');
     await _tap(tester, find.text('Apple iPhone 16 Pro'));
 
@@ -124,7 +127,10 @@ void main() {
       }),
     );
     await _tap(tester, find.text('Hangisi daha iyi?'));
-    await _tap(tester, find.text('Cihaz seç'));
+    // Nothing is filled in until the user picks their own device.
+    await _tap(tester, find.text('Cihaz seç').first);
+    await _tap(tester, find.textContaining('Benim bilgisayarım:'));
+    await _tap(tester, find.text('Cihaz seç').first);
     await _tap(tester, find.text('İşlemci ve ekran kartı seç'));
     await _search(tester, '7800X3D');
     await _tap(tester, find.text('AMD Ryzen 7 7800X3D'));
@@ -148,7 +154,10 @@ void main() {
       }),
     );
     await _tap(tester, find.text('Hangisi daha iyi?'));
-    await _tap(tester, find.text('Cihaz seç'));
+    // Nothing is filled in until the user picks their own device.
+    await _tap(tester, find.text('Cihaz seç').first);
+    await _tap(tester, find.textContaining('Benim saatim:'));
+    await _tap(tester, find.text('Cihaz seç').first);
     await _search(tester, 'Series 10');
     await _tap(tester, find.text('Apple Watch Series 10'));
     await _tap(tester, find.text('Ayrıntıları gör'));
