@@ -119,7 +119,7 @@ class AppTab {
 const kAppTabs = [
   AppTab('Ana Sayfa', Icons.home_outlined, Icons.home_rounded),
   AppTab('Cihazlarım', Icons.devices_outlined, Icons.devices_rounded),
-  AppTab('Karne', Icons.assignment_outlined, Icons.assignment_rounded),
+  AppTab('Sonuçlar', Icons.assignment_outlined, Icons.assignment_rounded),
   AppTab('Daha fazla', Icons.grid_view_outlined, Icons.grid_view_rounded),
 ];
 

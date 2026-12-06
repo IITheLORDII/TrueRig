@@ -173,7 +173,7 @@ class _SelectedPhoneCard extends ConsumerWidget {
         PrimaryButton(
           onPressed: () => context.go('/analysis'),
           icon: Icons.assignment_rounded,
-          label: 'Karneyi gör',
+          label: 'Sonuçları gör',
         ),
         const SizedBox(height: Space.s),
         TertiaryButton(

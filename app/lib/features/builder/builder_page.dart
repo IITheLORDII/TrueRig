@@ -102,7 +102,7 @@ class PcPanel extends ConsumerWidget {
           PrimaryButton(
             onPressed: () => context.go('/analysis'),
             icon: Icons.assignment_rounded,
-            label: 'Karneyi gör',
+            label: 'Sonuçları gör',
           ),
           const SizedBox(height: Space.s),
         ],
@@ -203,7 +203,7 @@ class _StatusBanner extends StatelessWidget {
       (_, > 0, _) => (
         Tone.bad,
         Icons.error_rounded,
-        'Bazı parçalar birbirine uymuyor ($errors sorun). Karne\'de '
+        'Bazı parçalar birbirine uymuyor ($errors sorun). Sonuçlar\'da '
             'ayrıntılar var.',
       ),
       (_, _, > 0) => (

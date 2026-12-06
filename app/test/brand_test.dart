@@ -43,7 +43,7 @@ void main() {
     tester,
   ) async {
     await pumpApp(tester);
-    for (final tab in ['Ana Sayfa', 'Cihazlarım', 'Karne', 'Daha fazla']) {
+    for (final tab in ['Ana Sayfa', 'Cihazlarım', 'Sonuçlar', 'Daha fazla']) {
       await openTab(tester, tab);
       final bar = find.byType(AppBar);
       expect(
@@ -67,7 +67,7 @@ void main() {
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     await pumpApp(tester);
     expect(tester.takeException(), isNull);
-    for (final tab in ['Karne', 'Daha fazla', 'Cihazlarım']) {
+    for (final tab in ['Sonuçlar', 'Daha fazla', 'Cihazlarım']) {
       await openTab(tester, tab);
       expect(tester.takeException(), isNull, reason: tab);
     }

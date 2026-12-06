@@ -32,7 +32,7 @@ void main() {
     // Back on Bilgisayarım with the RAM set; Karne explains the problem.
     expect(find.text('Bu parça uyumsuz'), findsNothing);
     expect(find.text(ddr5), findsWidgets);
-    await openTab(tester, 'Karne');
+    await openTab(tester, 'Sonuçlar');
     final reason = find.textContaining('yalnızca DDR4 destekler');
     await tester.scrollUntilVisible(
       reason,

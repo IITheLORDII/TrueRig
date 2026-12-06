@@ -40,7 +40,7 @@ void main() {
     tester,
   ) async {
     await pumpApp(tester, build: _CpuBoundBuild.new);
-    await openTab(tester, 'Karne');
+    await openTab(tester, 'Sonuçlar');
     await tapText(tester, 'Ayrıntıları gör');
     await tapText(tester, _open);
     expect(find.text('Parça parça FPS'), findsOneWidget);
@@ -55,7 +55,7 @@ void main() {
 
   testWidgets('changing the resolution changes the numbers', (tester) async {
     await pumpApp(tester, build: _CpuBoundBuild.new);
-    await openTab(tester, 'Karne');
+    await openTab(tester, 'Sonuçlar');
     await tapText(tester, 'Ayrıntıları gör');
     await tapText(tester, _open);
     await tapText(tester, '1080p');
@@ -68,7 +68,7 @@ void main() {
     tester,
   ) async {
     await pumpApp(tester, build: _SingleStickBuild.new);
-    await openTab(tester, 'Karne');
+    await openTab(tester, 'Sonuçlar');
     await tapText(tester, 'Ayrıntıları gör');
     await tapText(tester, _open);
     expect(find.textContaining('tek modül'), findsOneWidget);
@@ -77,7 +77,7 @@ void main() {
 
   testWidgets('a game card opens the page for that game', (tester) async {
     await pumpApp(tester, build: _CpuBoundBuild.new);
-    await openTab(tester, 'Karne');
+    await openTab(tester, 'Sonuçlar');
     await tapText(tester, 'Ayrıntıları gör');
     await tapText(tester, 'Oyun');
     await tapText(tester, _open);

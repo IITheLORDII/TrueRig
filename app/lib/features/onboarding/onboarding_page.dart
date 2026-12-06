@@ -96,7 +96,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
                     title: 'TrueRig ne yapar?',
                     lines: [
                       'Cihazınızın oyun ve programlardaki performansını '
-                          'açık bir karneyle değerlendirir.',
+                          'açık ve anlaşılır biçimde değerlendirir.',
                       'Parçaların uyumunu denetler, sistemi yavaşlatan '
                           'parçayı belirler.',
                       'İki cihazı tarafsız ölçütlerle karşılaştırır.',

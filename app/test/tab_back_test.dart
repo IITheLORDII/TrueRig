@@ -13,7 +13,7 @@ void main() {
   ) async {
     await pumpApp(tester);
     expect(find.byTooltip('Geri'), findsNothing);
-    await openTab(tester, 'Karne');
+    await openTab(tester, 'Sonuçlar');
     await openTab(tester, 'Daha fazla');
     expect(find.byTooltip('Geri'), findsOneWidget);
 

@@ -147,7 +147,7 @@ class _OptionCard extends ConsumerWidget {
           const SizedBox(height: Space.m),
           SecondaryButton(
             expand: true,
-            label: 'Karnesini gör',
+            label: 'Sonuçlarını gör',
             icon: Icons.assignment_rounded,
             onPressed: () {
               _toSandbox(ref);

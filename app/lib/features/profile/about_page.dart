@@ -60,7 +60,7 @@ class AboutPage extends StatelessWidget {
             icon: Icons.lightbulb_outline_rounded,
             child: Text(
               '$kAppName; bilgisayarının, telefonunun ve saatinin ne kadar '
-              'iyi olduğunu sade bir karneyle gösterir. Parçaların birbirine '
+              'iyi olduğunu sade bir dille gösterir. Parçaların birbirine '
               'uyup uymadığını kontrol eder, oyunlarda ve programlarda nasıl '
               'çalışacağını tahmin eder ve iki cihazı karşılaştırır.',
               style: theme.textTheme.bodyMedium,

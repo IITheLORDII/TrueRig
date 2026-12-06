@@ -92,8 +92,8 @@ void main() {
   testWidgets('simple screens use everyday words', (tester) async {
     await pumpApp(tester, build: _GamingPc.new);
     _expectEverydayWords(tester, 'Ana Sayfa');
-    await openTab(tester, 'Karne');
-    _expectEverydayWords(tester, 'Karne');
+    await openTab(tester, 'Sonuçlar');
+    _expectEverydayWords(tester, 'Sonuçlar');
     await openTab(tester, 'Cihazlarım');
     _expectEverydayWords(tester, 'Cihazlarım', find.byType(BuildVisual));
   });
@@ -102,7 +102,7 @@ void main() {
     tester,
   ) async {
     await pumpApp(tester, build: _GamingPc.new);
-    await openTab(tester, 'Karne');
+    await openTab(tester, 'Sonuçlar');
     for (final t in ['Notların', 'Oyunlar', 'Ödev ve programlar', _aiLabel]) {
       expect(find.text(t), findsOneWidget, reason: t);
     }

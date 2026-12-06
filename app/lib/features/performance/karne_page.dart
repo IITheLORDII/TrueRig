@@ -40,7 +40,7 @@ class KarnePage extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         leading: const TabBackButton(),
-        title: const BrandTitle('Karne'),
+        title: const BrandTitle('Sonuçlar'),
         actions: const [ProfileAction()],
       ),
       body: ListView(

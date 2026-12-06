@@ -118,7 +118,7 @@ void main() {
     await tapText(tester, 'Apple iPhone 15 Pro');
     expect(find.text('Amiral gemisi'), findsOneWidget);
 
-    await tapText(tester, 'Karneyi gör');
+    await tapText(tester, 'Sonuçları gör');
     expect(find.byType(KarnePage), findsOneWidget);
     expect(find.text('Apple iPhone 15 Pro'), findsWidgets); // device chip
     expect(find.text('Uygulamalar'), findsOneWidget);
@@ -176,7 +176,7 @@ void main() {
         'phone.selection': ['pixel-8', 'tensor-g3', '8'],
       }),
     );
-    await openTab(tester, 'Karne');
+    await openTab(tester, 'Sonuçlar');
     expect(find.text('İşlemcin ekran kartını yavaşlatıyor'), findsOneWidget);
     await tap(tester, find.byIcon(Icons.unfold_more_rounded));
     await tapText(tester, 'Telefon: Google Pixel 8');
