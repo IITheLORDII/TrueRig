@@ -80,15 +80,11 @@ class ProfilePage extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: Space.cardGap),
-          const Card(
-            child: AboutListTile(
-              icon: Icon(Icons.info_outline_rounded),
-              applicationName: kAppName,
-              applicationIcon: TrueRigMark(size: 40),
-              applicationVersion: '1.0.0',
-              aboutBoxChildren: [Text(kEstimateDisclaimer)],
-              child: Text('Hakkında'),
-            ),
+          NavCard(
+            icon: Icons.info_outline_rounded,
+            title: 'Hakkında',
+            subtitle: 'Uygulama, sürüm ve lisanslar',
+            onTap: () => context.push('/about'),
           ),
         ],
       ),

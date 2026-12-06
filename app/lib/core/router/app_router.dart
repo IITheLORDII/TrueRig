@@ -23,6 +23,7 @@ import 'package:darbogaz/features/performance/performance_page.dart';
 import 'package:darbogaz/features/phone/phone_picker_page.dart';
 import 'package:darbogaz/features/prices/prices_page.dart';
 import 'package:darbogaz/features/prices/scanner_page.dart';
+import 'package:darbogaz/features/profile/about_page.dart';
 import 'package:darbogaz/features/profile/profile_page.dart';
 import 'package:darbogaz/features/splash/splash_page.dart';
 import 'package:darbogaz/features/watch/watch_pages.dart';
@@ -57,6 +58,7 @@ GoRouter createRouter() => GoRouter(
       (s) => DetectPage(initialCode: s.uri.queryParameters['hw']),
     ),
     _page('/profile', (_) => const ProfilePage()),
+    _page('/about', (_) => const AboutPage()),
     // Old device editor addresses open the matching Cihazlarım section.
     GoRoute(
       path: '/devices/:kind',
