@@ -11,9 +11,9 @@ void main() {
   const tabs = [
     'Ana Sayfa',
     'Cihazlarım',
-    'Analiz',
-    'Karşılaştır',
+    'Karne',
     'Parça Ara',
+    'Daha fazla',
   ];
 
   testWidgets('each tab has at most one primary button', (tester) async {
@@ -55,7 +55,7 @@ void main() {
       expect(tester.takeException(), isNull, reason: t);
     }
     await openTab(tester, 'Ana Sayfa');
-    await tapText(tester, 'Bilgisayarı ne için alıyorsun?');
+    await tapText(tester, 'Bana bilgisayar öner');
     await tapText(tester, 'Oyun');
     await tapText(tester, 'Devam');
     expect(tester.takeException(), isNull);

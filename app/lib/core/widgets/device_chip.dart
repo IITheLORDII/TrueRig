@@ -29,7 +29,7 @@ String? deviceName(WidgetRef ref, DeviceKind kind) {
   }
 }
 
-/// Active device switcher shown above the "Analiz" content.
+/// Active device switcher shown above the "Karne" content.
 class DeviceChip extends ConsumerWidget {
   const DeviceChip({super.key});
 

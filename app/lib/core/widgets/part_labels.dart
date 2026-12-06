@@ -21,6 +21,17 @@ extension PartCategoryUi on PartCategory {
     PartCategory.pcCase => Icons.dns_rounded,
     PartCategory.cooler => Icons.ac_unit_rounded,
   };
+
+  /// What the part does, in one short everyday sentence.
+  String get role => switch (this) {
+    PartCategory.cpu => 'Bilgisayarın beyni',
+    PartCategory.gpu => 'Oyunların gücü, görüntüyü çizer',
+    PartCategory.motherboard => 'Parçaları birbirine bağlar',
+    PartCategory.ram => 'Kısa süreli hafıza',
+    PartCategory.psu => 'Parçalara elektrik verir',
+    PartCategory.pcCase => 'Parçaların evi',
+    PartCategory.cooler => 'İşlemciyi serin tutar',
+  };
 }
 
 /// One-line spec summary shown under a part name.

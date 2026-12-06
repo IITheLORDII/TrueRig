@@ -340,7 +340,7 @@ class _SupportCard extends ConsumerWidget {
             status: report.isCompatible ? '✓ Uyumlu' : '✕ Uyumsuz',
             sentence: report.isCompatible
                 ? 'Parçalar birlikte çalışır.'
-                : 'Bazı parçalar birlikte çalışmaz; ayrıntı Analiz '
+                : 'Bazı parçalar birlikte çalışmaz; ayrıntı Karne '
                       'sayfasında.',
           ),
         ],

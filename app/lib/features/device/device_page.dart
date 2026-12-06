@@ -24,7 +24,7 @@ extension DeviceSectionLabel on DeviceKind {
 }
 
 /// "Cihazlarım" tab: Bilgisayarım / Telefonum / Saatim, each edited in
-/// place. The chosen section is also the device "Analiz" shows.
+/// place. The chosen section is also the device "Karne" shows.
 class DevicesPage extends ConsumerStatefulWidget {
   const DevicesPage({super.key, this.initialKind});
 

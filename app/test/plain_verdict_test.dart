@@ -29,7 +29,9 @@ void main() {
       final v = pcVerdict(pc('r5-3600', 'rtx-4090'));
       expect(v.title, contains('İşlemcin'));
       expect(v.tone, isNot(Tone.good));
-      expect(v.detail, contains('FPS'));
+      // Plain words only; the FPS numbers wait under "Ayrıntıları gör".
+      expect(v.detail, isNot(contains('FPS')));
+      expect(v.detail, contains('işlemci'));
     });
 
     test('weak GPU with a top CPU is judged by FPS', () {

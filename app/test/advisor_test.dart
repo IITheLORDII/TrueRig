@@ -7,8 +7,8 @@ void main() {
     tester,
   ) async {
     await pumpApp(tester);
-    expect(find.text('Bilgisayarı ne için alıyorsun?'), findsOneWidget);
-    await tapText(tester, 'Bilgisayarı ne için alıyorsun?');
+    expect(find.text('Bana bilgisayar öner'), findsOneWidget);
+    await tapText(tester, 'Bana bilgisayar öner');
 
     expect(find.text('Bilgisayarda ne yapacaksın?'), findsOneWidget);
     await tapText(tester, 'Oyun');
@@ -31,7 +31,7 @@ void main() {
 
   testWidgets('office user is told a gaming PC is not needed', (tester) async {
     await pumpApp(tester);
-    await tapText(tester, 'Bilgisayarı ne için alıyorsun?');
+    await tapText(tester, 'Bana bilgisayar öner');
     await tapText(tester, 'İnternet, ofis ve ders');
     await tapText(tester, 'Devam'); // no games step
     expect(find.text('Laptop mu, masaüstü mü?'), findsOneWidget);
@@ -46,7 +46,7 @@ void main() {
 
   testWidgets('Android back steps back through the questions', (tester) async {
     await pumpApp(tester);
-    await tapText(tester, 'Bilgisayarı ne için alıyorsun?');
+    await tapText(tester, 'Bana bilgisayar öner');
     await tapText(tester, 'Oyun');
     await tapText(tester, 'Devam');
     expect(find.text('Hangi oyunları oynayacaksın?'), findsOneWidget);

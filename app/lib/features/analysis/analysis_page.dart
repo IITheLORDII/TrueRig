@@ -9,9 +9,7 @@ import 'package:perf_engine/perf_engine.dart';
 
 import 'package:darbogaz/core/devices.dart';
 import 'package:darbogaz/features/device/add_device_sheet.dart';
-import 'package:darbogaz/features/analysis/plain_verdict.dart';
 import 'package:darbogaz/core/widgets/term_info.dart';
-import 'package:darbogaz/core/widgets/plain_verdict_card.dart';
 import 'package:darbogaz/core/providers.dart';
 import 'package:darbogaz/core/theme/app_theme.dart';
 import 'package:darbogaz/core/theme/tokens.dart';
@@ -62,8 +60,6 @@ class PcSummaryView extends ConsumerWidget {
                 .update((s) => s.copyWith(resolution: r)),
           ),
           const SizedBox(height: Space.l),
-          PlainVerdictCard(verdict: pcVerdict(general)),
-          const SizedBox(height: Space.cardGap),
           GeneralBottleneckCard(
             general: general,
             onDetail: () => context.push('/analysis/detail'),

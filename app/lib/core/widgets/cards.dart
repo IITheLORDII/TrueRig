@@ -304,6 +304,66 @@ class BulletRow extends StatelessWidget {
   }
 }
 
+/// Big picture button for the main choices on Ana Sayfa: a large icon over
+/// a short label. No fixed height, so it grows with large text.
+class BigChoiceTile extends StatelessWidget {
+  const BigChoiceTile({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.color,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final c = color ?? theme.colorScheme.primary;
+    return Semantics(
+      button: true,
+      label: label,
+      excludeSemantics: true,
+      child: Material(
+        color: c.withValues(alpha: 0.12),
+        clipBehavior: Clip.antiAlias,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(Radii.l),
+          side: BorderSide(color: c.withValues(alpha: 0.40)),
+        ),
+        child: InkWell(
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: kBigTileHeight),
+            child: Padding(
+              padding: const EdgeInsets.all(Space.m),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(icon, size: kBigTileIcon, color: c),
+                  const SizedBox(height: Space.s),
+                  Text(
+                    label,
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// Small explanatory note under a section (estimates, sources).
 class Footnote extends StatelessWidget {
   const Footnote(this.text, {super.key, this.align = TextAlign.start});

@@ -104,19 +104,16 @@ void main() {
         'phone.selection': ['iphone-13', 'a15-4gpu', '4'],
       }),
     );
-    await _tap(
-      tester,
-      find.descendant(
-        of: find.byType(NavigationBar),
-        matching: find.text('Karşılaştır'),
-      ),
-    );
+    await _tap(tester, find.text('Hangisi daha iyi?'));
     await _tap(tester, find.text('Cihaz seç'));
     await _search(tester, 'iPhone 16 Pro');
     await _tap(tester, find.text('Apple iPhone 16 Pro'));
 
-    expect(find.text('Genel puan'), findsOneWidget);
+    // Who is ahead first; the tables wait under the details.
     expect(find.text('Kim önde?'), findsOneWidget);
+    expect(find.text('Sadece farkları göster'), findsNothing);
+    await _tap(tester, find.text('Ayrıntıları gör'));
+    expect(find.text('Genel puan'), findsOneWidget);
     expect(find.text('Pil (karışık kullanım)'), findsOneWidget);
     expect(find.text('A15 Bionic (4 çekirdek GPU)'), findsOneWidget);
     expect(find.text('A18 Pro'), findsOneWidget);
@@ -130,13 +127,7 @@ void main() {
         'pc.build': ['r5-5600', 'rtx-3060-12', 'kingston-ddr4-3200-32'],
       }),
     );
-    await _tap(
-      tester,
-      find.descendant(
-        of: find.byType(NavigationBar),
-        matching: find.text('Karşılaştır'),
-      ),
-    );
+    await _tap(tester, find.text('Hangisi daha iyi?'));
     await _tap(tester, find.text('Cihaz seç'));
     await _tap(tester, find.text('İşlemci ve ekran kartı seç'));
     await _search(tester, '7800X3D');
@@ -146,6 +137,7 @@ void main() {
 
     expect(find.text('Ryzen 7 7800X3D + GeForce RTX 4070 Super'), findsWidgets);
     expect(find.text('Mağazalarda ortalama fiyat'), findsOneWidget);
+    await _tap(tester, find.text('Ayrıntıları gör'));
     expect(find.textContaining('Oyun FPS'), findsOneWidget);
     expect(find.text('Cyberpunk 2077'), findsOneWidget);
   });
@@ -159,16 +151,11 @@ void main() {
         'watch.selection': ['gw-7', ''],
       }),
     );
-    await _tap(
-      tester,
-      find.descendant(
-        of: find.byType(NavigationBar),
-        matching: find.text('Karşılaştır'),
-      ),
-    );
+    await _tap(tester, find.text('Hangisi daha iyi?'));
     await _tap(tester, find.text('Cihaz seç'));
     await _search(tester, 'Series 10');
     await _tap(tester, find.text('Apple Watch Series 10'));
+    await _tap(tester, find.text('Ayrıntıları gör'));
     expect(find.text('Telefonunla'), findsOneWidget);
     expect(find.text('Uyumsuz'), findsOneWidget); // Apple Watch + Galaxy
   });

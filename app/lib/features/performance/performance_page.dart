@@ -2,14 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:perf_engine/perf_engine.dart';
 
-import 'package:darbogaz/core/router/tab_back.dart';
 import 'package:darbogaz/features/device/add_device_sheet.dart';
 import 'package:darbogaz/core/devices.dart';
 import 'package:darbogaz/core/widgets/app_controls.dart';
 import 'package:darbogaz/core/theme/tokens.dart';
 import 'package:darbogaz/core/widgets/flow.dart';
 import 'package:darbogaz/core/widgets/device_chip.dart';
-import 'package:darbogaz/core/widgets/profile_action.dart';
+import 'package:darbogaz/core/widgets/page_nav.dart';
 import 'package:darbogaz/features/analysis/analysis_page.dart';
 import 'package:darbogaz/features/analysis/compatibility_card.dart';
 import 'package:darbogaz/features/performance/ai_tab.dart';
@@ -46,15 +45,16 @@ const _phoneSections = [
 ];
 const _watchSections = [_Section.summary, _Section.mobile, _Section.compat];
 
-/// "Analiz" tab: details of the active device (see [DeviceChip]).
-class PerformancePage extends ConsumerStatefulWidget {
-  const PerformancePage({super.key});
+/// "Ayrıntılar" behind the Karne's "Ayrıntıları gör": every number and
+/// technical card of the active device (see [DeviceChip]).
+class KarneDetailsPage extends ConsumerStatefulWidget {
+  const KarneDetailsPage({super.key});
 
   @override
-  ConsumerState<PerformancePage> createState() => _PerformancePageState();
+  ConsumerState<KarneDetailsPage> createState() => _KarneDetailsPageState();
 }
 
-class _PerformancePageState extends ConsumerState<PerformancePage> {
+class _KarneDetailsPageState extends ConsumerState<KarneDetailsPage> {
   final Map<DeviceKind, _Section> _section = {};
 
   @override
@@ -71,10 +71,10 @@ class _PerformancePageState extends ConsumerState<PerformancePage> {
         : _Section.summary;
 
     return Scaffold(
+      bottomNavigationBar: const InnerNavBar(),
       appBar: AppBar(
-        leading: const TabBackButton(),
-        title: const BrandTitle('Analiz'),
-        actions: const [ProfileAction()],
+        leading: const PageBackButton(),
+        title: const BrandTitle('Ayrıntılar'),
       ),
       body: Column(
         children: [

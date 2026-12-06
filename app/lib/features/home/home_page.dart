@@ -11,11 +11,12 @@ import 'package:darbogaz/core/widgets/profile_action.dart';
 import 'package:darbogaz/features/detect/self_device.dart';
 import 'package:darbogaz/features/device/add_device_sheet.dart';
 import 'package:darbogaz/features/home/home_hero.dart';
-import 'package:darbogaz/features/home/home_sections.dart';
 import 'package:darbogaz/features/home/home_status.dart';
 import 'package:darbogaz/features/watch/pairing_card.dart';
 
-/// "Ana Sayfa": your devices at a glance and three everyday questions.
+/// "Ana Sayfa": four big buttons for the four everyday questions, then
+/// your devices at a glance. Everything else lives in the "Daha fazla"
+/// tab.
 class HomePage extends ConsumerWidget {
   const HomePage({super.key});
 
@@ -35,18 +36,10 @@ class HomePage extends ConsumerWidget {
           const HomeHeroCard(),
           const SizedBox(height: Space.cardGap),
           const HomeStatusCard(),
-          const SizedBox(height: Space.cardGap),
-          const HomeAdvisorCard(),
-          const SizedBox(height: Space.cardGap),
-          const HomeTryCard(),
-          const SectionHeader('Ne öğrenmek istersin?'),
-          const HomeQuestions(),
           if (hasWatch) ...[
             const SectionHeader('Eşleşme'),
             const PairingCard(),
           ],
-          const SectionHeader('Kısayollar'),
-          const HomeShortcuts(),
         ],
       ),
     );

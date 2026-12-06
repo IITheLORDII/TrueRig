@@ -7,7 +7,7 @@ import 'package:perf_engine/perf_engine.dart';
 import 'package:darbogaz/core/devices.dart';
 import 'package:darbogaz/core/providers.dart';
 import 'package:darbogaz/features/home/home_page.dart';
-import 'package:darbogaz/features/performance/performance_page.dart';
+import 'package:darbogaz/features/performance/karne_page.dart';
 
 import 'support.dart';
 
@@ -25,27 +25,29 @@ class _SeededBuild extends BuildController {
 }
 
 void main() {
-  testWidgets('home shows devices, three questions and more', (tester) async {
+  testWidgets('home shows the four big buttons and the devices', (
+    tester,
+  ) async {
     await pumpApp(tester);
     expect(find.text('Cihazların'), findsOneWidget);
     for (final t in [
       'Bilgisayarım eklenmedi',
       'Telefonum eklenmedi',
       'Saatim eklenmedi',
-      'Cihazım oyunları ve programları kaldırır mı?',
+      'Cihazım iyi mi?',
       'Hangisi daha iyi?',
-      'Nereden en ucuza alırım?',
-      'Hazır sistem seç',
+      'En ucuz nerede?',
+      'Bana bilgisayar öner',
     ]) {
       expect(find.text(t), findsWidgets, reason: t);
     }
   });
 
-  testWidgets('first question without a device opens the add sheet', (
+  testWidgets('"Cihazım iyi mi?" without a device opens the add sheet', (
     tester,
   ) async {
     await pumpApp(tester);
-    await tapText(tester, 'Cihazım oyunları ve programları kaldırır mı?');
+    await tapText(tester, 'Cihazım iyi mi?');
     expect(find.text('Bilgisayarını nasıl ekleyelim?'), findsOneWidget);
     expect(
       find.text('Laptop ya da hazır bilgisayar adını seç'),
@@ -56,6 +58,7 @@ void main() {
   testWidgets('a question button explains a technical word', (tester) async {
     await pumpApp(tester, build: _SeededBuild.new);
     await tapText(tester, 'Ryzen 5 5600 + GeForce RTX 4090');
+    await tapText(tester, 'Ayrıntıları gör');
     await tapText(tester, 'Darboğaz nedir?');
     expect(
       find.textContaining('Bir parçanın diğerini yavaşlatmasıdır'),
@@ -77,14 +80,21 @@ void main() {
     expect(find.text('AMD Ryzen 7 7800X3D'), findsOneWidget);
   });
 
-  testWidgets('home status opens the general analysis; Oyun is per game', (
+  testWidgets('home status opens the Karne; details hold the analysis', (
     tester,
   ) async {
     await pumpApp(tester, build: _SeededBuild.new);
-    expect(find.text('Darboğaz'), findsOneWidget);
+    expect(find.text('Zayıf'), findsOneWidget); // overall grade chip
     await tapText(tester, 'Ryzen 5 5600 + GeForce RTX 4090');
-    // Plain answer first, details below.
+    // Plain answer and grades first; numbers wait under the details.
     expect(find.text('İşlemcin ekran kartını yavaşlatıyor'), findsOneWidget);
+    for (final t in ['Oyunlar', 'Ödev ve programlar', 'Yapay zekâ (LLM-local)']) {
+      expect(find.text(t), findsOneWidget, reason: t);
+    }
+    expect(find.text('Bazı parçalar birbirine uymuyor'), findsOneWidget);
+    expect(find.text('Genel darboğaz'), findsNothing);
+
+    await tapText(tester, 'Ayrıntıları gör');
     expect(find.text('Genel darboğaz'), findsOneWidget);
     expect(find.text('Çözünürlüğe göre'), findsOneWidget);
     expect(find.text('İşlemci sınırlıyor'), findsWidgets);
@@ -107,9 +117,11 @@ void main() {
     await tapText(tester, 'Apple iPhone 15 Pro');
     expect(find.text('Amiral gemisi'), findsOneWidget);
 
-    await tapText(tester, 'Performansı gör');
-    expect(find.byType(PerformancePage), findsOneWidget);
+    await tapText(tester, 'Karneyi gör');
+    expect(find.byType(KarnePage), findsOneWidget);
     expect(find.text('Apple iPhone 15 Pro'), findsWidgets); // device chip
+    expect(find.text('Uygulamalar'), findsOneWidget);
+    await tapText(tester, 'Ayrıntıları gör');
     await tapText(tester, 'Oyun');
     expect(find.text('Genshin Impact'), findsOneWidget);
   });
@@ -155,9 +167,7 @@ void main() {
     expect(find.text('EŞLEŞME'), findsOneWidget);
   });
 
-  testWidgets('Analiz device chip switches the analysed device', (
-    tester,
-  ) async {
+  testWidgets('Karne device chip switches the graded device', (tester) async {
     await pumpApp(
       tester,
       build: _SeededBuild.new,
@@ -165,12 +175,14 @@ void main() {
         'phone.selection': ['pixel-8', 'tensor-g3', '8'],
       }),
     );
-    await openTab(tester, 'Analiz');
-    expect(find.text('Genel darboğaz'), findsOneWidget);
+    await openTab(tester, 'Karne');
+    expect(find.text('İşlemcin ekran kartını yavaşlatıyor'), findsOneWidget);
     await tap(tester, find.byIcon(Icons.unfold_more_rounded));
     await tapText(tester, 'Telefon: Google Pixel 8');
-    expect(find.text('Genel puan · Tensor G3, 8 GB'), findsOneWidget);
     expect(find.text('Üst segment telefon'), findsOneWidget);
+    expect(find.text('Uygulamalar'), findsOneWidget);
+    await tapText(tester, 'Ayrıntıları gör');
+    expect(find.text('Genel puan · Tensor G3, 8 GB'), findsOneWidget);
   });
 
   testWidgets('selections persist across restarts', (tester) async {
@@ -225,7 +237,7 @@ void main() {
     final router = GoRouter.of(tester.element(find.byType(HomePage)));
     router.go('/performance');
     await tester.pumpAndSettle();
-    expect(find.byType(PerformancePage), findsOneWidget);
+    expect(find.byType(KarnePage), findsOneWidget);
     router.go('/device');
     await tester.pumpAndSettle();
     expect(find.byType(HomePage), findsOneWidget);

@@ -9,7 +9,6 @@ import 'package:darbogaz/core/images/part_images.dart';
 import 'package:darbogaz/core/net/trusted_hosts.dart';
 import 'package:darbogaz/core/theme/app_theme.dart';
 import 'package:darbogaz/core/theme/tokens.dart';
-import 'package:darbogaz/core/widgets/app_controls.dart';
 import 'package:darbogaz/core/widgets/buttons.dart';
 import 'package:darbogaz/core/widgets/cards.dart';
 import 'package:darbogaz/core/widgets/common.dart';
@@ -73,6 +72,61 @@ extension StoreSortLabel on StoreSort {
     StoreSort.rating => 'Puan',
     StoreSort.name => 'Mağaza',
   };
+
+  /// Longer wording for the "Sırala" menu.
+  String get menuLabel => switch (this) {
+    StoreSort.priceAsc => 'En ucuz önce',
+    StoreSort.priceDesc => 'En pahalı önce',
+    StoreSort.rating => 'En yüksek puan',
+    StoreSort.name => 'Mağaza adına göre',
+  };
+}
+
+/// "Sırala": one small menu instead of a row of segments; the list starts
+/// cheapest first.
+class _SortMenu extends StatelessWidget {
+  const _SortMenu({required this.selected, required this.onChanged});
+
+  final StoreSort selected;
+  final ValueChanged<StoreSort> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final c = theme.colorScheme.primary;
+    return PopupMenuButton<StoreSort>(
+      tooltip: 'Sırala',
+      initialValue: selected,
+      onSelected: onChanged,
+      itemBuilder: (_) => [
+        for (final s in StoreSort.values)
+          CheckedPopupMenuItem<StoreSort>(
+            value: s,
+            checked: s == selected,
+            child: Text(s.menuLabel),
+          ),
+      ],
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: kMinTap),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: Space.s),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.sort_rounded, size: IconSizes.s, color: c),
+              const SizedBox(width: Space.xs),
+              Flexible(
+                child: Text(
+                  'Sırala: ${selected.menuLabel}',
+                  style: theme.textTheme.labelLarge?.copyWith(color: c),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// One store line: a search link, plus the live offer when one was found.
@@ -244,14 +298,14 @@ class _StoreListState extends ConsumerState<StoreList> {
               ),
             ),
           if (priced.length > 1) ...[
-            const SizedBox(height: Space.m),
-            AppSegmented<StoreSort>(
-              values: StoreSort.values,
-              selected: _sort,
-              labelOf: (s) => s.label,
-              onChanged: (s) => setState(() => _sort = s),
-            ),
             const SizedBox(height: Space.s),
+            Align(
+              alignment: Alignment.centerRight,
+              child: _SortMenu(
+                selected: _sort,
+                onChanged: (s) => setState(() => _sort = s),
+              ),
+            ),
           ],
           for (final r in priced) _StoreTile(row: r),
           if (loading && priced.isEmpty) const StatView.loading(lines: 3),

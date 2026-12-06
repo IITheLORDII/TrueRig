@@ -102,8 +102,8 @@ class PcPanel extends ConsumerWidget {
         if (build.cpu != null && build.gpu != null) ...[
           PrimaryButton(
             onPressed: () => context.go('/analysis'),
-            icon: Icons.speed_rounded,
-            label: 'Darboğazı analiz et',
+            icon: Icons.assignment_rounded,
+            label: 'Karneyi gör',
           ),
           const SizedBox(height: Space.s),
         ],
@@ -112,7 +112,7 @@ class PcPanel extends ConsumerWidget {
             expand: true,
             onPressed: () => context.push('/cart'),
             icon: Icons.shopping_cart_rounded,
-            label: 'Sepeti hazırla: nereden en ucuza?',
+            label: 'En ucuz nereden alırım?',
           ),
           const SizedBox(height: Space.s),
           TertiaryButton(
@@ -206,24 +206,29 @@ class _StatusBanner extends StatelessWidget {
       (0, _, _) => (
         Tone.neutral,
         Icons.touch_app_rounded,
-        'Parça seçerek başla. Uyumluluk anında kontrol edilir.',
+        'Parça seçerek başla. Birbirine uyup uymadıklarını hemen söyleriz.',
       ),
       (_, > 0, _) => (
         Tone.bad,
         Icons.error_rounded,
-        '$errors uyumsuzluk var. Analiz sekmesinde ayrıntılar.',
+        'Bazı parçalar birbirine uymuyor ($errors sorun). Karne\'de '
+            'ayrıntılar var.',
       ),
       (_, _, > 0) => (
         Tone.warn,
         Icons.warning_amber_rounded,
-        'Uyumlu, $warnings uyarı var.',
+        'Parçalar birbirine uyuyor; $warnings küçük uyarı var.',
       ),
-      _ => (Tone.good, Icons.check_circle_rounded, 'Seçilen parçalar uyumlu.'),
+      _ => (
+        Tone.good,
+        Icons.check_circle_rounded,
+        'Seçtiğin parçalar birbirine uyuyor.',
+      ),
     };
     final psu = showPsu ? report.recommendedPsuW : null;
     return Notice(
       title: text,
-      message: psu == null ? null : 'Önerilen güç kaynağı: $psu W',
+      message: psu == null ? null : 'Gereken güç kaynağı: en az $psu W',
       tone: tone,
       icon: icon,
     );
@@ -273,7 +278,7 @@ class _SlotTile extends ConsumerWidget {
         ),
         subtitle: Text(
           selected == null
-              ? 'Seçmek için dokun'
+              ? '${category.role} · seçmek için dokun'
               : '${hasError ? 'Uyumsuz · ' : ''}${partSubtitle(selected)}',
           style: hasError ? TextStyle(color: palette.bad) : null,
         ),

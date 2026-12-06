@@ -192,6 +192,14 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+      // Fit problems show at once; size and fans wait under the details.
+      expect(
+        find.textContaining('Soğutucu bu kasaya sığmıyor'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('Terra fansız geliyor'), findsNothing);
+      await tester.tap(find.text('Ayrıntıları gör'));
+      await tester.pumpAndSettle();
       expect(find.textContaining('Terra fansız geliyor'), findsOneWidget);
       expect(find.textContaining('1 fan takılabilir: 1 alt'), findsOneWidget);
       expect(find.textContaining('153 × 218 × 343 mm'), findsOneWidget);

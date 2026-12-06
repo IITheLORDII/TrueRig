@@ -160,7 +160,7 @@ class _OptionCard extends ConsumerWidget {
           const SizedBox(height: Space.m),
           ActionRow(
             secondary: TertiaryButton(
-              label: 'Analiz et',
+              label: 'Karnesini gör',
               icon: Icons.speed_rounded,
               onPressed: () {
                 _toSandbox(ref);

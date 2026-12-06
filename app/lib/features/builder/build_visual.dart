@@ -6,6 +6,7 @@ import 'package:perf_engine/perf_engine.dart';
 import 'package:darbogaz/core/brand/truerig_logo.dart';
 import 'package:darbogaz/core/theme/app_theme.dart';
 import 'package:darbogaz/core/theme/tokens.dart';
+import 'package:darbogaz/core/widgets/details.dart';
 import 'package:darbogaz/features/builder/pc_case_painter.dart';
 import 'package:darbogaz/features/builder/pc_case_shape.dart';
 
@@ -116,6 +117,38 @@ class _BuildVisualState extends State<BuildVisual> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final pcCase = widget.isLaptop ? null : widget.build.pcCase;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _picture(theme),
+        // Size and fans are for the curious: behind "Ayrıntıları gör".
+        if (pcCase != null) ...[
+          const SizedBox(height: Space.m),
+          MoreDetails(
+            key: const ValueKey('case-details'),
+            children: [
+              Text(
+                [
+                  if (caseSizeText(pcCase) case final size?)
+                    '${pcCase.model}: $size',
+                  caseFansText(pcCase),
+                ].join('\n'),
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: context.palette.muted,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ],
+    );
+  }
+
+  /// The case (or laptop), one plain line and any "does not fit" warning,
+  /// read by screen readers as one sentence.
+  Widget _picture(ThemeData theme) {
     return Semantics(
       container: true,
       label: _semantics(),
@@ -163,21 +196,6 @@ class _BuildVisualState extends State<BuildVisual> {
                     ),
                   ),
                 ],
-              ),
-            ),
-          if (!widget.isLaptop && widget.build.pcCase != null)
-            Padding(
-              padding: const EdgeInsets.only(top: Space.xs),
-              child: Text(
-                [
-                  if (caseSizeText(widget.build.pcCase!) case final size?)
-                    '${widget.build.pcCase!.model}: $size',
-                  caseFansText(widget.build.pcCase!),
-                ].join('\n'),
-                textAlign: TextAlign.center,
-                style: theme.textTheme.labelSmall?.copyWith(
-                  color: context.palette.muted,
-                ),
               ),
             ),
         ],

@@ -46,8 +46,8 @@ void main() {
     for (final tab in [
       'Ana Sayfa',
       'Cihazlarım',
-      'Analiz',
-      'Karşılaştır',
+      'Karne',
+      'Daha fazla',
       'Parça Ara',
     ]) {
       await openTab(tester, tab);
@@ -73,7 +73,7 @@ void main() {
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     await pumpApp(tester);
     expect(tester.takeException(), isNull);
-    for (final tab in ['Analiz', 'Karşılaştır', 'Parça Ara', 'Cihazlarım']) {
+    for (final tab in ['Karne', 'Parça Ara', 'Daha fazla', 'Cihazlarım']) {
       await openTab(tester, tab);
       expect(tester.takeException(), isNull, reason: tab);
     }

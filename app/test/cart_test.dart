@@ -75,7 +75,7 @@ void main() {
     });
   });
 
-  testWidgets('Bilgisayarım → Sepeti hazırla shows store baskets', (
+  testWidgets('Bilgisayarım → En ucuz nereden shows store baskets', (
     tester,
   ) async {
     await pumpApp(
@@ -93,7 +93,7 @@ void main() {
       }),
     );
     await openTab(tester, 'Cihazlarım');
-    await tap(tester, find.text('Sepeti hazırla: nereden en ucuza?'));
+    await tap(tester, find.text('En ucuz nereden alırım?'));
 
     expect(find.text('Toplam'), findsOneWidget);
     expect(find.text('İtopya'), findsWidgets);
@@ -116,7 +116,7 @@ void main() {
       }),
     );
     await openTab(tester, 'Cihazlarım');
-    await tap(tester, find.text('Sepeti hazırla: nereden en ucuza?'));
+    await tap(tester, find.text('En ucuz nereden alırım?'));
     expect(
       find.textContaining('Casper Excalibur G770 fiyatlarına'),
       findsOneWidget,

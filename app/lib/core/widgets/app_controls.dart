@@ -119,16 +119,12 @@ class AppTab {
 const kAppTabs = [
   AppTab('Ana Sayfa', Icons.home_outlined, Icons.home_rounded),
   AppTab('Cihazlarım', Icons.devices_outlined, Icons.devices_rounded),
-  AppTab('Analiz', Icons.insights_outlined, Icons.insights_rounded),
-  AppTab(
-    'Karşılaştır',
-    Icons.compare_arrows_outlined,
-    Icons.compare_arrows_rounded,
-  ),
+  AppTab('Karne', Icons.assignment_outlined, Icons.assignment_rounded),
   AppTab('Parça Ara', Icons.sell_outlined, Icons.sell_rounded),
+  AppTab('Daha fazla', Icons.grid_view_outlined, Icons.grid_view_rounded),
 ];
 
-const kTabPaths = ['/home', '/devices', '/analysis', '/compare', '/prices'];
+const kTabPaths = ['/home', '/devices', '/analysis', '/prices', '/more'];
 
 class AppBottomBar extends StatelessWidget {
   const AppBottomBar({

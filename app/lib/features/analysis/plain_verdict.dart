@@ -34,12 +34,16 @@ double typicalFps(List<FpsEstimate> games) {
 /// A graphics card that sets the frame rate is normal in games; only a
 /// processor holding the card back is a real bottleneck. So GPU-limited
 /// systems are judged by their FPS, CPU-limited ones by the gap.
+/// Plain words only (no FPS numbers): the numbers wait under
+/// "Ayrıntıları gör".
 PlainVerdict pcVerdict(SystemBottleneck general) {
   final pct = general.bottleneckPercent;
   final fps = typicalFps(general.perGame);
-  final fpsLine =
-      'Oyunlarda ortalama ~${fps.round()} FPS alırsın: '
-      '${fpsWord(fps)}.';
+  final gamesLine = fps >= kFpsSmooth
+      ? 'Oyunlar akıcı çalışır.'
+      : fps >= kFpsPlayable
+      ? 'Oyunlar oynanır.'
+      : 'Yeni oyunlar takılır.';
   final cpuLimited = general.limiter == Limiter.cpu && pct >= 10;
 
   if (cpuLimited) {
@@ -49,8 +53,8 @@ PlainVerdict pcVerdict(SystemBottleneck general) {
           ? 'İşlemcin ekran kartını yavaşlatıyor'
           : 'İşlemcin biraz geride kalıyor',
       detail:
-          '$fpsLine Ekran kartın gücünün bir kısmını kullanamıyor; aşağıda '
-          'daha uygun işlemci önerileri var.',
+          '$gamesLine Ekran kartın gücünün bir kısmını kullanamıyor. Daha '
+          'güçlü bir işlemci bu farkı kapatır.',
       tone: strong ? Tone.bad : Tone.warn,
     );
   }
@@ -58,8 +62,8 @@ PlainVerdict pcVerdict(SystemBottleneck general) {
     return PlainVerdict(
       title: 'Bilgisayarın oyunlar için iyi',
       detail:
-          '$fpsLine Parçaların birbirini yavaşlatmıyor; daha yüksek FPS '
-          'istersen ekran kartı yükseltmek en çok fark yaratır.',
+          '$gamesLine Parçaların birbirini yavaşlatmıyor. Daha da hızlı '
+          'olsun istersen en çok fark ekran kartıyla olur.',
       tone: Tone.good,
     );
   }
@@ -67,16 +71,16 @@ PlainVerdict pcVerdict(SystemBottleneck general) {
     return PlainVerdict(
       title: 'Oyunlar oynanır, ekran kartı sınırda',
       detail:
-          '$fpsLine Yeni oyunlarda ayarları biraz düşürmen gerekebilir; en '
-          'çok fark ekran kartı yükseltmesiyle olur.',
+          '$gamesLine Yeni oyunlarda ayarları biraz düşürmen gerekebilir. '
+          'En çok fark: ekran kartını yükseltmek.',
       tone: Tone.warn,
     );
   }
   return PlainVerdict(
     title: 'Ekran kartın yeni oyunlar için zayıf',
     detail:
-        '$fpsLine Düşük ayarlarda ve hafif oyunlarda daha iyi sonuç alırsın; '
-        'aşağıda yükseltme önerileri var.',
+        '$gamesLine Hafif oyunlar iyi çalışır. En çok fark: ekran kartını '
+        'yükseltmek.',
     tone: Tone.bad,
   );
 }
@@ -94,8 +98,8 @@ PlainVerdict phoneVerdict(PhoneSummary s, PhoneInsights i) {
   return PlainVerdict(
     title: '${s.tier.label} telefon',
     detail:
-        '$games Pil karışık kullanımda ~${i.screenOnHours.round()} saat '
-        'gider.$support',
+        '$games Pil yaklaşık ${i.screenOnHours.round()} saat '
+        'dayanır.$support',
     tone: switch (s.tier) {
       PhoneTier.flagship || PhoneTier.upper => Tone.good,
       PhoneTier.mid => Tone.brand,

@@ -6,21 +6,20 @@ import 'support.dart';
 
 void main() {
   bool onHome(WidgetTester tester) =>
-      find.text('Ne öğrenmek istersin?'.toUpperCase()).evaluate().isNotEmpty ||
-      find.textContaining('RENMEK').evaluate().isNotEmpty;
+      find.text('Cihazım iyi mi?').evaluate().isNotEmpty;
 
   testWidgets('tab pages have a back button; Ana Sayfa has none', (
     tester,
   ) async {
     await pumpApp(tester);
     expect(find.byTooltip('Geri'), findsNothing);
-    await openTab(tester, 'Analiz');
-    await openTab(tester, 'Karşılaştır');
+    await openTab(tester, 'Karne');
+    await openTab(tester, 'Daha fazla');
     expect(find.byTooltip('Geri'), findsOneWidget);
 
     // Back goes to the previous tab, then to Ana Sayfa.
     await tap(tester, find.byTooltip('Geri'));
-    expect(find.text('Özet'), findsOneWidget); // Analiz
+    expect(find.text('Bilgisayarımı ekle'), findsOneWidget); // Karne
     await tap(tester, find.byTooltip('Geri'));
     expect(onHome(tester), isTrue);
   });

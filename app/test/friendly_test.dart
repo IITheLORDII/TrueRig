@@ -63,9 +63,12 @@ void main() {
   ) async {
     await pumpApp(tester);
     for (final open in [
-      () => tapText(tester, 'Bilgisayarı ne için alıyorsun?'),
+      () => tapText(tester, 'Bana bilgisayar öner'),
       () => tap(tester, find.byTooltip('Profil ve ayarlar')),
-      () => tapText(tester, 'Hazır sistem seç'),
+      () async {
+        await openTab(tester, 'Cihazlarım');
+        await tapText(tester, 'Hazır sistem seç (isteğe bağlı)');
+      },
     ]) {
       await open();
       expect(find.byType(NavigationBar), findsOneWidget);

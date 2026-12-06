@@ -17,6 +17,8 @@ import 'package:darbogaz/features/builder/prebuilt_picker_page.dart';
 import 'package:darbogaz/features/compare/compare_page.dart';
 import 'package:darbogaz/features/detect/detect_page.dart';
 import 'package:darbogaz/features/home/home_page.dart';
+import 'package:darbogaz/features/more/more_page.dart';
+import 'package:darbogaz/features/performance/karne_page.dart';
 import 'package:darbogaz/features/performance/performance_page.dart';
 import 'package:darbogaz/features/phone/phone_picker_page.dart';
 import 'package:darbogaz/features/prices/prices_page.dart';
@@ -77,6 +79,8 @@ GoRouter createRouter() => GoRouter(
     _page('/pick/watch', (s) => WatchPickerPage(returnMode: _returns(s))),
     _page('/pick/prebuilt', (s) => PrebuiltPickerPage(returnMode: _returns(s))),
     _page('/advisor', (_) => const AdvisorPage()),
+    _page('/compare', (_) => const ComparePage()),
+    _page(kKarneDetailsPath, (_) => const KarneDetailsPage()),
     _page(
       '/analysis/detail',
       (s) => FpsDetailPage(
@@ -117,15 +121,7 @@ GoRouter createRouter() => GoRouter(
         ),
         StatefulShellBranch(
           routes: [
-            GoRoute(
-              path: '/analysis',
-              builder: (_, _) => const PerformancePage(),
-            ),
-          ],
-        ),
-        StatefulShellBranch(
-          routes: [
-            GoRoute(path: '/compare', builder: (_, _) => const ComparePage()),
+            GoRoute(path: '/analysis', builder: (_, _) => const KarnePage()),
           ],
         ),
         StatefulShellBranch(
@@ -144,6 +140,9 @@ GoRouter createRouter() => GoRouter(
               ],
             ),
           ],
+        ),
+        StatefulShellBranch(
+          routes: [GoRoute(path: '/more', builder: (_, _) => const MorePage())],
         ),
       ],
     ),

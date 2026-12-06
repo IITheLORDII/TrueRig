@@ -4,22 +4,20 @@ import 'package:flutter_test/flutter_test.dart';
 import 'support.dart';
 
 void main() {
-  testWidgets('home has "Kaydetmeden dene" between status and features', (
+  testWidgets('"Kaydetmeden dene" lives in the "Daha fazla" tab', (
     tester,
   ) async {
     await pumpApp(tester);
+    expect(find.text('Kaydetmeden dene'), findsNothing);
+    await openTab(tester, 'Daha fazla');
     expect(find.text('Kaydetmeden dene'), findsOneWidget);
-    final status = tester.getTopLeft(find.text('Cihazların')).dy;
-    final quick = tester.getTopLeft(find.text('Kaydetmeden dene')).dy;
-    final features = tester.getTopLeft(find.textContaining('RENMEK')).dy;
-    expect(quick, greaterThan(status));
-    expect(quick, lessThan(features));
   });
 
   testWidgets('PC topla: hand-picked parts show the bottleneck, nothing '
       'is saved', (tester) async {
     final prefs = await prefsWith({});
     await pumpApp(tester, prefs: prefs);
+    await openTab(tester, 'Daha fazla');
     await tapText(tester, 'PC topla');
     expect(find.text('Bilgisayar topla'), findsOneWidget);
 
@@ -39,6 +37,7 @@ void main() {
 
   testWidgets('compare two phones in the scratch area', (tester) async {
     await pumpApp(tester);
+    await openTab(tester, 'Daha fazla');
     await tap(tester, find.widgetWithText(FilledButton, 'Karşılaştır'));
     await tapText(tester, 'Telefon');
     await tap(tester, find.text('Seç').first);

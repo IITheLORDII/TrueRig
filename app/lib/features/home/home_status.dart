@@ -4,19 +4,21 @@ import 'package:go_router/go_router.dart';
 import 'package:perf_engine/perf_engine.dart';
 
 import 'package:darbogaz/core/devices.dart';
+import 'package:darbogaz/core/grades.dart';
 import 'package:darbogaz/core/providers.dart';
 import 'package:darbogaz/core/saved_devices.dart';
 import 'package:darbogaz/core/theme/app_theme.dart';
 import 'package:darbogaz/core/theme/tokens.dart';
-import 'package:darbogaz/core/verdicts.dart';
 import 'package:darbogaz/core/widgets/cards.dart';
 import 'package:darbogaz/core/widgets/common.dart';
 import 'package:darbogaz/core/widgets/device_chip.dart';
+import 'package:darbogaz/features/analysis/plain_verdict.dart';
 import 'package:darbogaz/features/device/add_device_sheet.dart';
 import 'package:darbogaz/features/device/device_page.dart';
 
-/// "Cihazların": one line per device; tapping a configured one opens its
-/// analysis, an empty one the "how do you want to add it" sheet.
+/// "Cihazların": one line per device with its overall grade; tapping a
+/// configured one opens its Karne, an empty one the "how do you want to
+/// add it" sheet.
 class HomeStatusCard extends ConsumerWidget {
   const HomeStatusCard({super.key});
 
@@ -25,22 +27,32 @@ class HomeStatusCard extends ConsumerWidget {
     final general = ref.watch(generalBottleneckProvider);
     final spec = ref.watch(phoneSpecProvider);
     final watch = ref.watch(watchReportProvider);
-    final phoneSummary = spec == null
-        ? null
-        : const PhoneEstimator().summarize(spec);
     final theme = Theme.of(context);
 
-    Widget? pcVerdict() {
+    /// The same overall grade the Karne shows.
+    Widget gradeChip(PlainVerdict v) {
+      final grade = gradeForTone(v.tone);
+      return VerdictChip(grade.word, tone: grade.tone);
+    }
+
+    Widget? pcChip() {
       final g = general;
-      if (g == null) return null;
-      final pct = g.bottleneckPercent;
-      return VerdictChip(
-        pct < 10 ? 'Dengeli' : (pct < 20 ? 'Biraz darboğaz' : 'Darboğaz'),
-        tone: bottleneckTone(pct),
+      return g == null ? null : gradeChip(pcVerdict(g));
+    }
+
+    Widget? phoneChip() {
+      final s = spec;
+      if (s == null) return null;
+      final insights = const PhoneInsightEstimator().analyze(
+        s,
+        currentYear: DateTime.now().year,
+      );
+      return gradeChip(
+        phoneVerdict(const PhoneEstimator().summarize(s), insights),
       );
     }
 
-    Widget? watchVerdict() {
+    Widget? watchChip() {
       final w = watch;
       if (w == null) return null;
       if (w.phone == null) {
@@ -87,19 +99,17 @@ class HomeStatusCard extends ConsumerWidget {
             _StatusRow(
               kind: DeviceKind.pc,
               name: deviceName(ref, DeviceKind.pc),
-              verdict: pcVerdict(),
+              verdict: pcChip(),
             ),
             _StatusRow(
               kind: DeviceKind.phone,
               name: spec?.phone.displayName,
-              verdict: phoneSummary == null
-                  ? null
-                  : VerdictChip(phoneSummary.tier.label, tone: Tone.brand),
+              verdict: phoneChip(),
             ),
             _StatusRow(
               kind: DeviceKind.watch,
               name: watch?.watch.displayName,
-              verdict: watchVerdict(),
+              verdict: watchChip(),
             ),
           ],
         ),

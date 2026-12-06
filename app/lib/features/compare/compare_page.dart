@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:perf_engine/perf_engine.dart';
 
-import 'package:darbogaz/core/router/tab_back.dart';
 import 'package:darbogaz/core/brand/truerig_logo.dart';
 import 'package:darbogaz/core/devices.dart';
 import 'package:darbogaz/core/providers.dart';
@@ -12,8 +11,9 @@ import 'package:darbogaz/core/theme/app_theme.dart';
 import 'package:darbogaz/core/theme/tokens.dart';
 import 'package:darbogaz/core/widgets/app_controls.dart';
 import 'package:darbogaz/core/widgets/common.dart';
+import 'package:darbogaz/core/widgets/details.dart';
 import 'package:darbogaz/core/widgets/flow.dart';
-import 'package:darbogaz/core/widgets/profile_action.dart';
+import 'package:darbogaz/core/widgets/page_nav.dart';
 import 'package:darbogaz/features/builder/prebuilt_picker_page.dart';
 import 'package:darbogaz/features/compare/compare_metrics.dart';
 import 'package:darbogaz/features/compare/compare_table.dart';
@@ -139,10 +139,10 @@ class _ComparePageState extends ConsumerState<ComparePage> {
     final sections = c.sections;
 
     return Scaffold(
+      bottomNavigationBar: const InnerNavBar(),
       appBar: AppBar(
-        leading: const TabBackButton(),
+        leading: const PageBackButton(),
         title: const BrandTitle('Karşılaştır'),
-        actions: const [ProfileAction()],
       ),
       body: ListView(
         padding: Insets.page,
@@ -216,18 +216,24 @@ class _ComparePageState extends ConsumerState<ComparePage> {
               other: c.other!,
               otherQuery: c.otherQuery,
             ),
-            const SizedBox(height: Space.s),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: const Text('Sadece farkları göster'),
-              value: _onlyDiff,
-              onChanged: (v) => setState(() => _onlyDiff = v),
+            const SizedBox(height: Space.cardGap),
+            // Every number side by side, for the curious.
+            MoreDetails(
+              key: ValueKey('compare-details-${kind.name}'),
+              children: [
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text('Sadece farkları göster'),
+                  value: _onlyDiff,
+                  onChanged: (v) => setState(() => _onlyDiff = v),
+                ),
+                for (final s in _visible(sections)) ...[
+                  CompareTable(section: s, mine: c.mine!, other: c.other!),
+                  const SizedBox(height: Space.s),
+                ],
+                const AccuracyNote(),
+              ],
             ),
-            for (final s in _visible(sections)) ...[
-              CompareTable(section: s, mine: c.mine!, other: c.other!),
-              const SizedBox(height: Space.s),
-            ],
-            const AccuracyNote(),
           ],
         ],
       ),

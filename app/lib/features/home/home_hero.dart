@@ -1,18 +1,22 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:darbogaz/core/brand/truerig_logo.dart';
+import 'package:darbogaz/core/devices.dart';
+import 'package:darbogaz/core/providers.dart';
 import 'package:darbogaz/core/theme/app_theme.dart';
 import 'package:darbogaz/core/theme/tokens.dart';
-import 'package:darbogaz/core/widgets/buttons.dart';
+import 'package:darbogaz/core/widgets/cards.dart';
+import 'package:darbogaz/features/device/add_device_sheet.dart';
 
-/// Welcome card at the top of Ana Sayfa: what the app does in one line,
-/// the three steps (each opens its tab) and the two ways to start.
-class HomeHeroCard extends StatelessWidget {
+/// Welcome card at the top of Ana Sayfa: what the app is for in one line
+/// and the four things people open it for, as big picture buttons.
+class HomeHeroCard extends ConsumerWidget {
   const HomeHeroCard({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final p = context.palette;
@@ -38,88 +42,60 @@ class HomeHeroCard extends StatelessWidget {
           stops: const [0, 0.5, 1],
         ),
       ),
-      child: Stack(
+      padding: const EdgeInsets.all(Space.l),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Large faint chip in the corner.
-          Positioned(
-            right: -6,
-            top: 4,
-            child: ExcludeSemantics(
-              child: Icon(
-                Icons.memory_rounded,
-                size: 96,
-                color: scheme.onSurface.withValues(alpha: 0.06),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: Space.xs),
+            child: Text(
+              'KARAR VERMEK ARTIK DAHA KOLAY',
+              style: theme.textTheme.labelMedium?.copyWith(
+                color: scheme.primary,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 0.8,
               ),
             ),
           ),
+          const SizedBox(height: Space.s),
           Padding(
-            padding: const EdgeInsets.all(Space.xl),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'KARAR VERMEK ARTIK DAHA KOLAY',
-                  style: theme.textTheme.labelMedium?.copyWith(
-                    color: scheme.primary,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 0.8,
-                  ),
-                ),
-                const SizedBox(height: Space.s),
-                Text(
-                  'Doğru parçayı bul.\nDengeli sistemi kur.',
-                  style: theme.textTheme.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.w800,
-                    height: 1.2,
-                  ),
-                ),
-                const SizedBox(height: Space.m),
-                Text(
-                  'Uyumluluğu kontrol et, gerçek kullanım performansını gör '
-                  've mağaza fiyatlarını tek yerde karşılaştır.',
-                  style: theme.textTheme.bodyMedium?.copyWith(color: p.muted),
-                ),
-                const SizedBox(height: Space.l),
-                Wrap(
-                  spacing: Space.s,
-                  runSpacing: Space.s,
-                  children: [
-                    _Step(
-                      icon: Icons.handyman_rounded,
-                      label: '1 · Topla',
-                      onTap: () => context.go('/devices?kind=pc'),
-                    ),
-                    _Step(
-                      icon: Icons.monitor_heart_rounded,
-                      label: '2 · Analiz et',
-                      onTap: () => context.go('/analysis'),
-                    ),
-                    _Step(
-                      icon: Icons.sell_rounded,
-                      label: '3 · Fiyat bul',
-                      onTap: () => context.go('/prices'),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: Space.l),
-                Wrap(
-                  spacing: Space.m,
-                  runSpacing: Space.s,
-                  children: [
-                    PrimaryButton(
-                      label: 'PC toplamaya başla',
-                      icon: Icons.add_rounded,
-                      expand: false,
-                      onPressed: () => context.go('/devices?kind=pc'),
-                    ),
-                    SecondaryButton(
-                      label: 'Hazır sistem seç',
-                      icon: Icons.laptop_rounded,
-                      onPressed: () => context.push('/pick/prebuilt'),
-                    ),
-                  ],
-                ),
-              ],
+            padding: const EdgeInsets.symmetric(horizontal: Space.xs),
+            child: Text(
+              'Doğru parçayı bul.\nDengeli sistemi kur.',
+              style: theme.textTheme.headlineSmall?.copyWith(
+                fontWeight: FontWeight.w800,
+                height: 1.2,
+              ),
+            ),
+          ),
+          const SizedBox(height: Space.l),
+          _ChoiceRow(
+            first: BigChoiceTile(
+              icon: Icons.verified_rounded,
+              label: 'Cihazım iyi mi?',
+              color: p.good,
+              onTap: () => openMyReport(context, ref),
+            ),
+            second: BigChoiceTile(
+              icon: Icons.compare_arrows_rounded,
+              label: 'Hangisi daha iyi?',
+              color: kBrandViolet,
+              onTap: () => context.push('/compare'),
+            ),
+          ),
+          const SizedBox(height: Space.m),
+          _ChoiceRow(
+            first: BigChoiceTile(
+              icon: Icons.sell_rounded,
+              label: 'En ucuz nerede?',
+              color: p.warn,
+              onTap: () => context.go('/prices'),
+            ),
+            second: BigChoiceTile(
+              icon: Icons.lightbulb_rounded,
+              label: 'Bana bilgisayar öner',
+              color: kBrandCyan,
+              onTap: () => context.push('/advisor'),
             ),
           ),
         ],
@@ -128,20 +104,48 @@ class HomeHeroCard extends StatelessWidget {
   }
 }
 
-/// One step of "Topla → Analiz et → Fiyat bul"; opens its tab.
-class _Step extends StatelessWidget {
-  const _Step({required this.icon, required this.label, required this.onTap});
+/// Two choices side by side, always the same height.
+class _ChoiceRow extends StatelessWidget {
+  const _ChoiceRow({required this.first, required this.second});
 
-  final IconData icon;
-  final String label;
-  final VoidCallback onTap;
+  final Widget first;
+  final Widget second;
 
   @override
-  Widget build(BuildContext context) => ActionChip(
-    avatar: Icon(icon, size: 18),
-    label: Text(label),
-    materialTapTargetSize: MaterialTapTargetSize.padded,
-    shape: const StadiumBorder(),
-    onPressed: onTap,
+  Widget build(BuildContext context) => IntrinsicHeight(
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Expanded(child: first),
+        const SizedBox(width: Space.m),
+        Expanded(child: second),
+      ],
+    ),
   );
+}
+
+/// "Cihazım iyi mi?": opens the Karne of the device shown there, or of the
+/// first one that is set up; with no device yet, asks how to add one.
+void openMyReport(BuildContext context, WidgetRef ref) {
+  final kind = _deviceToShow(ref);
+  if (kind == null) {
+    showAddDeviceSheet(context, ref, DeviceKind.pc);
+    return;
+  }
+  ref.read(activeDeviceProvider.notifier).set(kind);
+  context.go('/analysis');
+}
+
+DeviceKind? _deviceToShow(WidgetRef ref) {
+  bool isSet(DeviceKind k) => switch (k) {
+    DeviceKind.pc => ref.read(buildProvider).cpu != null,
+    DeviceKind.phone => ref.read(phoneSpecProvider) != null,
+    DeviceKind.watch => ref.read(watchReportProvider) != null,
+  };
+  final active = ref.read(activeDeviceProvider);
+  if (isSet(active)) return active;
+  for (final k in DeviceKind.values) {
+    if (isSet(k)) return k;
+  }
+  return null;
 }

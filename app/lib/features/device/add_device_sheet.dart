@@ -18,7 +18,7 @@ class _AddOption {
 }
 
 /// "Nasıl eklemek istersin?": the easy ways to add a device, explained in
-/// everyday words. Used from Ana Sayfa, empty Analiz screens and onboarding.
+/// everyday words. Used from Ana Sayfa, empty Karne screens and onboarding.
 Future<void> showAddDeviceSheet(
   BuildContext context,
   WidgetRef ref,

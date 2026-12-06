@@ -36,11 +36,12 @@ String _result(WidgetTester tester) => tester
     .firstWhere((s) => RegExp(r'^~\d+$').hasMatch(s));
 
 void main() {
-  testWidgets('Analiz opens each part\'s own FPS, with back and menu', (
+  testWidgets('Karne details open each part\'s own FPS, with back and menu', (
     tester,
   ) async {
     await pumpApp(tester, build: _CpuBoundBuild.new);
-    await openTab(tester, 'Analiz');
+    await openTab(tester, 'Karne');
+    await tapText(tester, 'Ayrıntıları gör');
     await tapText(tester, _open);
     expect(find.text('Parça parça FPS'), findsOneWidget);
     for (final t in ['İşlemci', 'RAM', 'Ekran kartı', 'Ekran kartı belleği']) {
@@ -54,7 +55,8 @@ void main() {
 
   testWidgets('changing the resolution changes the numbers', (tester) async {
     await pumpApp(tester, build: _CpuBoundBuild.new);
-    await openTab(tester, 'Analiz');
+    await openTab(tester, 'Karne');
+    await tapText(tester, 'Ayrıntıları gör');
     await tapText(tester, _open);
     await tapText(tester, '1080p');
     final at1080 = _result(tester);
@@ -66,7 +68,8 @@ void main() {
     tester,
   ) async {
     await pumpApp(tester, build: _SingleStickBuild.new);
-    await openTab(tester, 'Analiz');
+    await openTab(tester, 'Karne');
+    await tapText(tester, 'Ayrıntıları gör');
     await tapText(tester, _open);
     expect(find.textContaining('tek modül'), findsOneWidget);
     expect(find.textContaining('−'), findsWidgets); // a loss badge
@@ -74,7 +77,8 @@ void main() {
 
   testWidgets('a game card opens the page for that game', (tester) async {
     await pumpApp(tester, build: _CpuBoundBuild.new);
-    await openTab(tester, 'Analiz');
+    await openTab(tester, 'Karne');
+    await tapText(tester, 'Ayrıntıları gör');
     await tapText(tester, 'Oyun');
     await tapText(tester, _open);
     expect(find.text('Tüm oyunlar (ortalama)'), findsNothing);
