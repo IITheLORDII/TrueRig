@@ -39,8 +39,8 @@ extension TermText on Term {
     Term.bottleneck =>
       'Zayıf parça, güçlü parçalardan gelen işi ancak kendi hızında '
           'işleyebilir. Bu, bilgi akışında dar bir boğaz oluşturur ve bütün '
-          'bilgisayarı yavaşlatır. Yeşil sorun yok, sarı biraz kayıp, '
-          'kırmızı ise paranın bir kısmı boşa gidiyor demek.',
+          'bilgisayarı yavaşlatır. Yeşil iyi değer, sarı kabul edilebilir '
+          'değer, kırmızı yüksek darboğaz demektir.',
     Term.fps =>
       'Oyunun bir saniyede gösterdiği resim sayısı. Ne kadar yüksekse oyun '
           'o kadar akıcı görünür: 60 ve üstü akıcı, 30 altı takılır.',

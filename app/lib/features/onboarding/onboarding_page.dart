@@ -112,7 +112,8 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
                           'hızında işleyebilir.',
                       'Bu, bilgi akışında dar bir boğaz oluşturur ve bütün '
                           'bilgisayarı yavaşlatır.',
-                      'Yeşil iyi, sarı orta, kırmızı kötü.',
+                      'Yeşil iyi değer, sarı kabul edilebilir değer, '
+                          'kırmızı yüksek darboğaz demektir.',
                     ],
                     extra: Padding(
                       padding: const EdgeInsets.only(top: Space.m),
