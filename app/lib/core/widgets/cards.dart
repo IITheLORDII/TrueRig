@@ -304,10 +304,10 @@ class BulletRow extends StatelessWidget {
   }
 }
 
-/// Big picture button for the main choices on Ana Sayfa: an icon badge, a
-/// short title, one line that says what happens (or live status) and an
-/// arrow. No fixed height, so it grows with large text; it dips slightly
-/// while pressed.
+/// Full-width button for the main choices on Ana Sayfa: an icon badge,
+/// a short title with one line that says what happens (or live status),
+/// and an arrow. No fixed height, so it grows with large text; it dips
+/// slightly while pressed.
 class BigChoiceTile extends StatefulWidget {
   const BigChoiceTile({
     super.key,
@@ -370,39 +370,52 @@ class _BigChoiceTileState extends State<BigChoiceTile> {
             child: ConstrainedBox(
               constraints: const BoxConstraints(minHeight: kBigTileHeight),
               child: Padding(
-                padding: const EdgeInsets.all(Space.m),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: Space.l,
+                  vertical: Space.m,
+                ),
+                child: Row(
                   children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        _IconBadge(icon: widget.icon, color: c),
-                        const Spacer(),
-                        Icon(
-                          Icons.arrow_outward_rounded,
-                          size: IconSizes.s,
-                          color: c.withValues(alpha: 0.8),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: Space.m),
-                    Text(
-                      widget.label,
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w800,
-                        height: 1.15,
+                    _IconBadge(icon: widget.icon, color: c),
+                    const SizedBox(width: Space.l),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            widget.label,
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.w800,
+                              height: 1.15,
+                            ),
+                          ),
+                          if (hint != null) ...[
+                            const SizedBox(height: Space.xs),
+                            Text(
+                              hint,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: context.palette.muted,
+                              ),
+                            ),
+                          ],
+                        ],
                       ),
                     ),
-                    if (hint != null) ...[
-                      const SizedBox(height: Space.xs),
-                      Text(
-                        hint,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: context.palette.muted,
-                        ),
+                    const SizedBox(width: Space.s),
+                    Container(
+                      width: 32,
+                      height: 32,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: c.withValues(alpha: 0.14),
                       ),
-                    ],
+                      child: Icon(
+                        Icons.arrow_forward_rounded,
+                        size: IconSizes.s,
+                        color: c,
+                      ),
+                    ),
                   ],
                 ),
               ),

@@ -26,7 +26,7 @@ void main() {
     expect(find.text('TrueRig ne yapar?'), findsOneWidget);
     await tester.tap(find.text('Atla'));
     await tester.pumpAndSettle();
-    expect(find.text('Cihazların'), findsOneWidget);
+    expect(find.text('Cihazım iyi mi?'), findsOneWidget);
   });
 
   testWidgets('tour: choosing a device opens its add sheet', (tester) async {

@@ -22,8 +22,9 @@ const _coreParts = [
 ];
 
 /// Welcome card at the top of Ana Sayfa: what the app is for in one line
-/// and the four things people open it for. The buttons also show live
-/// state: the device's grade and how far the PC build is.
+/// and the four things people open it for, one under the other. The
+/// buttons also show live state: the device's grade and how far the PC
+/// build is.
 class HomeHeroCard extends ConsumerWidget {
   const HomeHeroCard({super.key});
 
@@ -71,38 +72,36 @@ class HomeHeroCard extends ConsumerWidget {
               children: [
                 const _Heading(),
                 const SizedBox(height: Space.l),
-                _ChoiceRow(
-                  first: BigChoiceTile(
-                    icon: Icons.verified_rounded,
-                    label: 'Cihazım iyi mi?',
-                    hint: _gradeHint(ref),
-                    color: p.good,
-                    onTap: () => openMyReport(context, ref),
-                  ),
-                  second: BigChoiceTile(
-                    icon: Icons.compare_arrows_rounded,
-                    label: 'Hangisi daha iyi?',
-                    hint: 'İki cihazı yan yana koy',
-                    color: kBrandViolet,
-                    onTap: () => context.push('/compare'),
-                  ),
+                BigChoiceTile(
+                  icon: Icons.verified_rounded,
+                  label: 'Cihazım iyi mi?',
+                  hint: _gradeHint(ref),
+                  color: p.good,
+                  onTap: () => openMyReport(context, ref),
                 ),
                 const SizedBox(height: Space.m),
-                _ChoiceRow(
-                  first: BigChoiceTile(
-                    icon: Icons.handyman_rounded,
-                    label: 'Bilgisayarımı topla',
-                    hint: _buildHint(ref.watch(buildProvider)),
-                    color: p.warn,
-                    onTap: () => context.go('/devices?kind=pc'),
-                  ),
-                  second: BigChoiceTile(
-                    icon: Icons.lightbulb_rounded,
-                    label: 'Bana bilgisayar öner',
-                    hint: 'Birkaç soruda doğru seçim',
-                    color: kBrandCyan,
-                    onTap: () => context.push('/advisor'),
-                  ),
+                BigChoiceTile(
+                  icon: Icons.compare_arrows_rounded,
+                  label: 'Hangisi daha iyi?',
+                  hint: 'İki cihazı yan yana koy',
+                  color: kBrandViolet,
+                  onTap: () => context.push('/compare'),
+                ),
+                const SizedBox(height: Space.m),
+                BigChoiceTile(
+                  icon: Icons.handyman_rounded,
+                  label: 'Bilgisayarımı topla',
+                  hint: _buildHint(ref.watch(buildProvider)),
+                  color: p.warn,
+                  onTap: () => context.go('/devices?kind=pc'),
+                ),
+                const SizedBox(height: Space.m),
+                BigChoiceTile(
+                  icon: Icons.lightbulb_rounded,
+                  label: 'Bana bilgisayar öner',
+                  hint: 'Birkaç soruda doğru seçim',
+                  color: kBrandCyan,
+                  onTap: () => context.push('/advisor'),
                 ),
               ],
             ),
@@ -170,26 +169,6 @@ class _Heading extends StatelessWidget {
       ),
     );
   }
-}
-
-/// Two choices side by side, always the same height.
-class _ChoiceRow extends StatelessWidget {
-  const _ChoiceRow({required this.first, required this.second});
-
-  final Widget first;
-  final Widget second;
-
-  @override
-  Widget build(BuildContext context) => IntrinsicHeight(
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Expanded(child: first),
-        const SizedBox(width: Space.m),
-        Expanded(child: second),
-      ],
-    ),
-  );
 }
 
 /// "Cihazım iyi mi?": opens the Sonuçlar page of the device shown there,

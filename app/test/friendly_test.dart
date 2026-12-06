@@ -81,7 +81,7 @@ void main() {
           matching: find.text('Ana Sayfa'),
         ),
       );
-      expect(find.text('Cihazların'), findsOneWidget);
+      expect(find.text('Cihazım iyi mi?'), findsOneWidget);
     }
   });
 }

@@ -6,23 +6,18 @@ import 'package:darbogaz/features/onboarding/onboarding_page.dart';
 import 'package:darbogaz/core/brand/truerig_logo.dart';
 import 'package:darbogaz/core/devices.dart';
 import 'package:darbogaz/core/theme/tokens.dart';
-import 'package:darbogaz/core/widgets/common.dart';
 import 'package:darbogaz/core/widgets/profile_action.dart';
 import 'package:darbogaz/features/detect/self_device.dart';
 import 'package:darbogaz/features/device/add_device_sheet.dart';
 import 'package:darbogaz/features/home/home_hero.dart';
-import 'package:darbogaz/features/home/home_status.dart';
-import 'package:darbogaz/features/watch/pairing_card.dart';
 
-/// "Ana Sayfa": four big buttons for the four everyday questions, then
-/// your devices at a glance. Everything else lives in the "Daha fazla"
-/// tab.
+/// "Ana Sayfa": one card with the four everyday questions as big buttons.
+/// Devices live in Cihazlarım, everything else in "Daha fazla".
 class HomePage extends ConsumerWidget {
   const HomePage({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final hasWatch = ref.watch(watchReportProvider) != null;
     return Scaffold(
       appBar: AppBar(
         title: const BrandTitle('Ana Sayfa'),
@@ -34,12 +29,6 @@ class HomePage extends ConsumerWidget {
           const _PendingAdd(),
           const _SelfPhoneBanner(),
           const HomeHeroCard(),
-          const SizedBox(height: Space.cardGap),
-          const HomeStatusCard(),
-          if (hasWatch) ...[
-            const SectionHeader('Eşleşme'),
-            const PairingCard(),
-          ],
         ],
       ),
     );

@@ -25,15 +25,10 @@ class _SeededBuild extends BuildController {
 }
 
 void main() {
-  testWidgets('home shows the four big buttons and the devices', (
-    tester,
-  ) async {
+  testWidgets('home is just the four big buttons', (tester) async {
     await pumpApp(tester);
-    expect(find.text('Cihazların'), findsOneWidget);
+    expect(find.text('Cihazların'), findsNothing);
     for (final t in [
-      'Bilgisayarım eklenmedi',
-      'Telefonum eklenmedi',
-      'Saatim eklenmedi',
       'Cihazım iyi mi?',
       'Hangisi daha iyi?',
       'Bilgisayarımı topla',
@@ -57,7 +52,7 @@ void main() {
 
   testWidgets('a question button explains a technical word', (tester) async {
     await pumpApp(tester, build: _SeededBuild.new);
-    await tapText(tester, 'Ryzen 5 5600 + GeForce RTX 4090');
+    await tapText(tester, 'Cihazım iyi mi?');
     await tapText(tester, 'Ayrıntıları gör');
     await tapText(tester, 'Darboğaz nedir?');
     expect(find.textContaining('dar bir boğaz oluşturur'), findsOneWidget);
@@ -81,8 +76,8 @@ void main() {
     tester,
   ) async {
     await pumpApp(tester, build: _SeededBuild.new);
-    expect(find.text('Zayıf'), findsOneWidget); // overall grade chip
-    await tapText(tester, 'Ryzen 5 5600 + GeForce RTX 4090');
+    expect(find.text('PC · Zayıf'), findsOneWidget); // overall grade
+    await tapText(tester, 'Cihazım iyi mi?');
     // Plain answer and grades first; numbers wait under the details.
     expect(find.text('İşlemcin ekran kartını yavaşlatıyor'), findsOneWidget);
     for (final t in [
@@ -132,7 +127,8 @@ void main() {
   ) async {
     await pumpApp(tester, selfId: 'SM-S921B');
     await tapText(tester, 'Bu telefon: Galaxy S24');
-    expect(find.text('Samsung Galaxy S24'), findsOneWidget);
+    // The phone is set and graded right away.
+    expect(find.textContaining('Telefon · '), findsOneWidget);
     expect(find.textContaining('Bu telefon:'), findsNothing);
   });
 
@@ -162,10 +158,6 @@ void main() {
     await tapText(tester, 'Samsung Galaxy S24 Ultra');
     expect(find.text('Uyumsuz'), findsOneWidget);
     expect(find.textContaining('yalnızca iPhone ile çalışır'), findsOneWidget);
-
-    // Home shows the pairing too.
-    await openTab(tester, 'Ana Sayfa');
-    expect(find.text('EŞLEŞME'), findsOneWidget);
   });
 
   testWidgets('Karne device chip switches the graded device', (tester) async {

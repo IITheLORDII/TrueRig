@@ -84,9 +84,9 @@ const double kMinTap = 48;
 /// Primary / secondary button height.
 const double kButtonHeight = 52;
 
-/// Big picture buttons on Ana Sayfa: minimum height and icon size.
-const double kBigTileHeight = 112;
-const double kBigTileIcon = 40;
+/// Big choice buttons on Ana Sayfa: minimum height and icon badge size.
+const double kBigTileHeight = 80;
+const double kBigTileIcon = 48;
 
 /// Width of the inline bar in compact metric rows.
 const double kInlineBarWidth = 64;
