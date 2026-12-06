@@ -95,9 +95,13 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
                     icon: Icons.verified_rounded,
                     title: 'TrueRig ne yapar?',
                     lines: [
-                      'Cihazın oyunları kaldırır mı, söyler.',
-                      'İki cihazı karşılaştırır.',
-                      'En ucuz fiyatı bulur.',
+                      'Cihazınızın oyun ve programlardaki performansını '
+                          'açık bir karneyle değerlendirir.',
+                      'Parçaların uyumunu denetler, sistemi yavaşlatan '
+                          'parçayı belirler.',
+                      'İki cihazı tarafsız ölçütlerle karşılaştırır.',
+                      'Mağaza fiyatlarını tek ekranda toplayarak en uygun '
+                          'teklifi sunar.',
                     ],
                   ),
                   _TourPage(
