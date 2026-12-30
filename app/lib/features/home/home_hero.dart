@@ -154,25 +154,16 @@ class _Heading extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: Space.s,
-              vertical: Space.xs,
-            ),
-            decoration: BoxDecoration(
-              color: scheme.primary.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(Radii.pill),
-            ),
-            child: Text(
-              'KARAR VERMEK ARTIK DAHA KOLAY',
-              style: theme.textTheme.labelSmall?.copyWith(
-                color: scheme.primary,
-                fontWeight: FontWeight.w800,
-                letterSpacing: 0.8,
-              ),
+          // Plain text, no pill: it must not look like a tab to tap.
+          Text(
+            'BİLGİSAYAR · TELEFON · SAAT',
+            style: theme.textTheme.labelSmall?.copyWith(
+              color: scheme.primary,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 0.8,
             ),
           ),
-          const SizedBox(height: Space.m),
+          const SizedBox(height: Space.s),
           Text(
             'Doğru parçayı bul.\nDengeli sistemi kur.',
             style: theme.textTheme.headlineSmall?.copyWith(
