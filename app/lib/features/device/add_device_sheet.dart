@@ -39,7 +39,7 @@ Future<void> showAddDeviceSheet(
         _AddOption(
           Icons.radar_rounded,
           'Bu bilgisayarı otomatik tanı',
-          'Tarayıcı izin verirse donanımını kendimiz okuruz.',
+          'Tarayıcının gösterdiğini doldururuz, eksik kalanı sen seçersin.',
           (c, _) => c.push('/detect'),
         ),
       _AddOption(

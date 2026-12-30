@@ -244,14 +244,14 @@ class UpgradeAdvisor {
               'kademe düşük ayar %20-40 FPS kazandırır.',
         if (vramShortfallGb > 0)
           'VRAM yetersiz (${vramShortfallGb.toStringAsFixed(1)} GB eksik): '
-              'doku kalitesini bir kademe düşürün, takılmalar azalır.',
+              'doku kalitesini bir kademe düşür, takılmalar azalır.',
         if (b.ram != null && b.ram!.moduleCount == 1)
           'Tek RAM modülü var: aynı modülden bir tane daha takıp çift kanala '
               'geçmek CPU darboğazını belirgin azaltır.',
         if (b.ram != null &&
             b.ram!.type == MemoryType.ddr5 &&
             b.ram!.speedMts >= 6000)
-          'BIOS\'ta EXPO/XMP profilini açtığınızdan emin olun; kapalıysa RAM '
+          'BIOS\'ta EXPO/XMP profilini açtığından emin ol; kapalıysa RAM '
               '4800 MT/s\'de çalışır.',
       ];
 }

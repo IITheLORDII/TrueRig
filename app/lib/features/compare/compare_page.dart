@@ -10,9 +10,10 @@ import 'package:darbogaz/core/saved_devices.dart';
 import 'package:darbogaz/core/theme/app_theme.dart';
 import 'package:darbogaz/core/theme/tokens.dart';
 import 'package:darbogaz/core/widgets/app_controls.dart';
+import 'package:darbogaz/core/widgets/buttons.dart';
 import 'package:darbogaz/core/widgets/common.dart';
+import 'package:darbogaz/core/widgets/copy_text.dart';
 import 'package:darbogaz/core/widgets/details.dart';
-import 'package:darbogaz/core/widgets/flow.dart';
 import 'package:darbogaz/core/widgets/page_nav.dart';
 import 'package:darbogaz/features/builder/prebuilt_picker_page.dart';
 import 'package:darbogaz/features/compare/compare_metrics.dart';
@@ -24,6 +25,9 @@ typedef _Comparison = ({
   String? mine,
   String? other,
   List<CompareSection>? sections,
+
+  /// Model names for the copied text (no user-given names).
+  ({String mine, String other})? models,
 });
 
 /// "Karşılaştır": one of the user's devices vs another of the same kind.
@@ -71,6 +75,50 @@ class _ComparePageState extends ConsumerState<ComparePage> {
     DeviceKind.watch => _leftWatch != null,
   };
 
+  /// Saved devices of [k] that have enough chosen to be compared.
+  List<int> _usableMine(DeviceKind k) {
+    final catalog = ref.watch(catalogProvider);
+    final list = ref.watch(savedDevicesProvider).of(k);
+    bool usable(SavedDevice d) {
+      if (d.isEmpty) return false;
+      if (k != DeviceKind.pc) return true;
+      final b = pcBuildOf(d, catalog);
+      return b.cpu != null && b.gpu != null;
+    }
+
+    return [
+      for (var i = 0; i < list.length; i++)
+        if (usable(list[i])) i,
+    ];
+  }
+
+  void _useMine(DeviceKind k, int index) => setState(() {
+    _mine[k] = index;
+    switch (k) {
+      case DeviceKind.pc:
+        _leftPc = null;
+      case DeviceKind.phone:
+        _leftPhone = null;
+      case DeviceKind.watch:
+        _leftWatch = null;
+    }
+  });
+
+  /// Left side from the catalog instead of the user's own device.
+  Future<void> _pickLeft(DeviceKind k) async {
+    switch (k) {
+      case DeviceKind.pc:
+        final pc = await _pickPc();
+        if (pc != null) setState(() => _leftPc = pc);
+      case DeviceKind.phone:
+        final p = await _pickPhone();
+        if (p != null) setState(() => _leftPhone = p);
+      case DeviceKind.watch:
+        final w = await _pickWatch();
+        if (w != null) setState(() => _leftWatch = w);
+    }
+  }
+
   /// Left side: one of my saved devices, or any other device.
   Future<void> _chooseLeft(DeviceKind k) async {
     final saved = ref.read(savedDevicesProvider);
@@ -100,30 +148,10 @@ class _ComparePageState extends ConsumerState<ComparePage> {
       return;
     }
     if (picked != other) {
-      setState(() {
-        _mine[k] = picked;
-        switch (k) {
-          case DeviceKind.pc:
-            _leftPc = null;
-          case DeviceKind.phone:
-            _leftPhone = null;
-          case DeviceKind.watch:
-            _leftWatch = null;
-        }
-      });
+      _useMine(k, picked);
       return;
     }
-    switch (k) {
-      case DeviceKind.pc:
-        final pc = await _pickPc();
-        if (pc != null) setState(() => _leftPc = pc);
-      case DeviceKind.phone:
-        final p = await _pickPhone();
-        if (p != null) setState(() => _leftPhone = p);
-      case DeviceKind.watch:
-        final w = await _pickWatch();
-        if (w != null) setState(() => _leftWatch = w);
-    }
+    await _pickLeft(k);
   }
 
   /// Right side: always any device.
@@ -250,18 +278,7 @@ class _ComparePageState extends ConsumerState<ComparePage> {
           ),
           const SizedBox(height: Space.m),
           if (sections == null)
-            StatView.empty(
-              icon: Icons.compare_arrows_rounded,
-              message: c.mine == null
-                  ? 'Kendi cihazını ya da istediğin bir cihazı seç, sonra '
-                        'karşılaştıracağın cihazı seç.'
-                  : 'Karşılaştıracağın cihazı seç. Kim hangi konuda önde, '
-                        'burada yan yana görünür.',
-              actionLabel: 'Cihaz seç',
-              onAction: c.mine == null
-                  ? () => _chooseLeft(kind)
-                  : () => _chooseOther(kind),
-            )
+            _prompt(kind, hasLeft: c.mine != null)
           else ...[
             VerdictCard(
               mine: c.mine!,
@@ -270,6 +287,16 @@ class _ComparePageState extends ConsumerState<ComparePage> {
               leftIsMine: leftIsMine,
               highlights: topDifferences(sections),
             ),
+            if (c.models case final m?)
+              TertiaryButton(
+                label: 'Sonucu kopyala',
+                icon: Icons.copy_rounded,
+                onPressed: () => copyText(
+                  context,
+                  compareShareText(m.mine, m.other, sections),
+                  done: 'Sonuç kopyalandı. İstediğin yere yapıştır.',
+                ),
+              ),
             const SizedBox(height: Space.cardGap),
             // Every number side by side, for the curious.
             MoreDetails(
@@ -291,6 +318,45 @@ class _ComparePageState extends ConsumerState<ComparePage> {
           ],
         ],
       ),
+    );
+  }
+
+  Widget _prompt(DeviceKind kind, {required bool hasLeft}) {
+    if (hasLeft) {
+      return ComparePrompt(
+        message: 'Şimdi ikincisini seç. Hangisi neyde önde, burada göreceksin.',
+        actions: [
+          PrimaryButton(
+            label: 'İkincisini seç',
+            onPressed: () => _chooseOther(kind),
+          ),
+        ],
+      );
+    }
+    final mine = _usableMine(kind);
+    return ComparePrompt(
+      message: 'Aklında iki cihaz mı var? Önce birincisini seç.',
+      actions: [
+        if (mine.isEmpty)
+          PrimaryButton(
+            label: 'Birincisini seç',
+            onPressed: () => _pickLeft(kind),
+          )
+        else ...[
+          PrimaryButton(
+            label: _myWord(kind),
+            // With several saved devices the list asks which one.
+            onPressed: () => mine.length == 1
+                ? _useMine(kind, mine.single)
+                : _chooseLeft(kind),
+          ),
+          SecondaryButton(
+            expand: true,
+            label: 'Başka bir ${_kindWord(kind)}',
+            onPressed: () => _pickLeft(kind),
+          ),
+        ],
+      ],
     );
   }
 
@@ -333,8 +399,14 @@ class _ComparePageState extends ConsumerState<ComparePage> {
               preset: settings.preset,
             )
           : null,
+      models: hasMine && other != null
+          ? (mine: _pcModel(mine), other: _pcModel(other.build))
+          : null,
     );
   }
+
+  static String _pcModel(PcBuild b) =>
+      [b.cpu?.model, b.gpu?.model].whereType<String>().join(' + ');
 
   _Comparison _phone() {
     final catalog = ref.watch(mobileCatalogProvider);
@@ -352,6 +424,9 @@ class _ComparePageState extends ConsumerState<ComparePage> {
       other: other?.displayName,
       sections: mine != null && otherSpec != null
           ? comparePhones(mine, otherSpec, currentYear: DateTime.now().year)
+          : null,
+      models: mine != null && other != null
+          ? (mine: mine.phone.displayName, other: other.displayName)
           : null,
     );
   }
@@ -377,6 +452,9 @@ class _ComparePageState extends ConsumerState<ComparePage> {
       other: other?.displayName,
       sections: mine != null && otherReport != null
           ? compareWatches(mine, otherReport)
+          : null,
+      models: mineWatch != null && other != null
+          ? (mine: mineWatch.displayName, other: other.displayName)
           : null,
     );
   }

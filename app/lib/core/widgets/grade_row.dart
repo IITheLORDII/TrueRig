@@ -22,11 +22,27 @@ class GradeRow extends StatelessWidget {
   final Grade grade;
   final String? note;
 
+  /// From this text scale on, the grade goes under the note instead of
+  /// beside it, so both keep enough width on small phones.
+  static const double _largeText = 1.3;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final c = toneColor(context, grade.tone);
     final hint = note;
+    final below = MediaQuery.textScalerOf(context).scale(1) >= _largeText;
+    final result = [
+      GradeDots(grade: grade),
+      const SizedBox(height: Space.xs),
+      Text(
+        grade.word,
+        style: theme.textTheme.labelLarge?.copyWith(
+          color: c,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+    ];
     return Semantics(
       container: true,
       label: hint == null
@@ -51,24 +67,17 @@ class GradeRow extends StatelessWidget {
                         color: context.palette.muted,
                       ),
                     ),
+                  if (below) ...[const SizedBox(height: Space.xs), ...result],
                 ],
               ),
             ),
-            const SizedBox(width: Space.s),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                GradeDots(grade: grade),
-                const SizedBox(height: Space.xs),
-                Text(
-                  grade.word,
-                  style: theme.textTheme.labelLarge?.copyWith(
-                    color: c,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ],
-            ),
+            if (!below) ...[
+              const SizedBox(width: Space.s),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: result,
+              ),
+            ],
           ],
         ),
       ),
@@ -89,12 +98,12 @@ class GradeDots extends StatelessWidget {
     final c = toneColor(context, grade.tone);
     return Row(
       mainAxisSize: MainAxisSize.min,
+      spacing: Space.xs,
       children: [
         for (var i = 0; i < kGradeDots; i++)
           Container(
             width: _size,
             height: _size,
-            margin: const EdgeInsets.only(left: Space.xs),
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               color: i < grade.dots ? c : null,

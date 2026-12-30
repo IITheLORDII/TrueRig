@@ -306,8 +306,8 @@ class BulletRow extends StatelessWidget {
 
 /// Full-width button for the main choices on Ana Sayfa: an icon badge,
 /// a short title with one line that says what happens (or live status),
-/// and an arrow. No fixed height, so it grows with large text; it dips
-/// slightly while pressed.
+/// and an arrow (or [trailing]). No fixed height, so it grows with large
+/// text; it dips slightly while pressed.
 class BigChoiceTile extends StatefulWidget {
   const BigChoiceTile({
     super.key,
@@ -316,6 +316,7 @@ class BigChoiceTile extends StatefulWidget {
     required this.onTap,
     this.hint,
     this.color,
+    this.trailing,
   });
 
   final IconData icon;
@@ -326,6 +327,10 @@ class BigChoiceTile extends StatefulWidget {
   final String? hint;
   final VoidCallback onTap;
   final Color? color;
+
+  /// Replaces the arrow; only repeats what [hint] says, as it is not read
+  /// by screen readers.
+  final Widget? trailing;
 
   @override
   State<BigChoiceTile> createState() => _BigChoiceTileState();
@@ -403,19 +408,20 @@ class _BigChoiceTileState extends State<BigChoiceTile> {
                       ),
                     ),
                     const SizedBox(width: Space.s),
-                    Container(
-                      width: 32,
-                      height: 32,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: c.withValues(alpha: 0.14),
-                      ),
-                      child: Icon(
-                        Icons.arrow_forward_rounded,
-                        size: IconSizes.s,
-                        color: c,
-                      ),
-                    ),
+                    widget.trailing ??
+                        Container(
+                          width: 32,
+                          height: 32,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: c.withValues(alpha: 0.14),
+                          ),
+                          child: Icon(
+                            Icons.arrow_forward_rounded,
+                            size: IconSizes.s,
+                            color: c,
+                          ),
+                        ),
                   ],
                 ),
               ),

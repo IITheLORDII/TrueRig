@@ -35,8 +35,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(AlertDialog), findsOneWidget);
-    expect(find.text('Bilgisayarını tanıyalım mı?'), findsOneWidget);
-    expect(find.text('Tanı'), findsOneWidget);
+    expect(find.text('Bilgisayarının notunu görelim mi?'), findsOneWidget);
+    expect(find.text('Bakalım'), findsOneWidget);
 
     await tester.tap(find.text('Şimdi değil'));
     await tester.pumpAndSettle();

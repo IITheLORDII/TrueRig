@@ -177,6 +177,7 @@ class _SandboxPcResultsState extends State<SandboxPcResults> {
           verdict: partConflicts(report).isEmpty
               ? pcVerdict(general, cpu: cpu)
               : kPartsConflictVerdict,
+          showTip: true,
         ),
         const SizedBox(height: Space.s),
         GeneralBottleneckCard(

@@ -69,6 +69,33 @@ void main() {
       expect(big.needsPsuUpgrade, isTrue);
     });
 
+    test('free tips address the user as "sen"', () {
+      final b = PcBuild(
+        cpu: part<Cpu>('r7-7800x3d'),
+        gpu: part<Gpu>('gtx-1650'),
+        ram: Ram(
+          id: 'test-ddr5-6000',
+          brand: 'Test',
+          model: 'DDR5-6000',
+          type: MemoryType.ddr5,
+          speedMts: 6000,
+          casLatency: 30,
+          moduleCount: 2,
+          moduleSizeGb: 16,
+        ),
+      );
+      final tips = advisor
+          .advise(
+              build: b,
+              catalog: catalog,
+              game: game('cyberpunk'),
+              resolution: Resolution.p2160)
+          .freeTips
+          .join(' ');
+      expect(tips, contains('bir kademe düşür,'));
+      expect(tips, contains('açtığından emin ol;'));
+    });
+
     test('laptops get no hardware upgrades, only a tip', () {
       final b = PcBuild(
         cpu: part<Cpu>('i5-12450h'),

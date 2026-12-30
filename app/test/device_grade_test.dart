@@ -4,11 +4,19 @@ import 'package:perf_engine/perf_engine.dart';
 
 import 'package:darbogaz/core/grades.dart';
 import 'package:darbogaz/core/providers.dart';
+import 'package:darbogaz/core/theme/app_theme.dart';
 import 'package:darbogaz/core/widgets/cards.dart';
 import 'package:darbogaz/core/widgets/grade_row.dart';
 import 'package:darbogaz/features/builder/part_picker_page.dart';
 
 import 'support.dart';
+
+Finder _inTile(String label, Finder what) => find.descendant(
+  of: find.widgetWithText(BigChoiceTile, label),
+  matching: what,
+);
+
+final _arrow = find.byIcon(Icons.arrow_forward_rounded);
 
 final _catalog = PartCatalog.seed();
 
@@ -60,6 +68,33 @@ void main() {
     expect(find.text('Genel: ${overall.word}'), findsOneWidget);
   });
 
+  testWidgets('"Cihazım iyi mi?" shows the grade as dots, others an arrow', (
+    tester,
+  ) async {
+    await pumpApp(tester, build: _pc(['r5-5600', 'rtx-4090']));
+    final dots = _inTile('Cihazım iyi mi?', find.byType(GradeDots));
+    expect(tester.widget<GradeDots>(dots).grade, Grade.great);
+    expect(_inTile('Cihazım iyi mi?', _arrow), findsNothing);
+    expect(_inTile('Hangisi daha iyi?', _arrow), findsOneWidget);
+    expect(find.byType(GradeDots), findsOneWidget);
+  });
+
+  testWidgets('without a grade the arrow stays', (tester) async {
+    await pumpApp(tester);
+    expect(_inTile('Cihazım iyi mi?', _arrow), findsOneWidget);
+    expect(find.byType(GradeDots), findsNothing);
+  });
+
+  testWidgets('light theme: the advice button uses the readable primary', (
+    tester,
+  ) async {
+    await pumpApp(tester, prefs: await prefsWith({'theme.mode': 'light'}));
+    final tile = tester.widget<BigChoiceTile>(
+      find.widgetWithText(BigChoiceTile, 'Bana bilgisayar öner'),
+    );
+    expect(tile.color, AppTheme.light().colorScheme.primary);
+  });
+
   testWidgets('parts that do not fit: one verdict, every reason, no grades', (
     tester,
   ) async {
@@ -74,6 +109,7 @@ void main() {
       ]),
     );
     expect(find.text('PC · Parçalar uymuyor'), findsOneWidget);
+    expect(_inTile('Cihazım iyi mi?', _arrow), findsOneWidget);
     await openTab(tester, 'Cihazlarım');
     expect(find.textContaining('(2 sorun)'), findsOneWidget);
     await openTab(tester, 'Sonuçlar');

@@ -12,6 +12,7 @@ import 'package:darbogaz/core/theme/tokens.dart';
 import 'package:darbogaz/core/widgets/buttons.dart';
 import 'package:darbogaz/core/widgets/cards.dart';
 import 'package:darbogaz/core/widgets/common.dart';
+import 'package:darbogaz/core/widgets/copy_text.dart';
 import 'package:darbogaz/core/widgets/details.dart';
 import 'package:darbogaz/core/widgets/device_chip.dart';
 import 'package:darbogaz/core/widgets/flow.dart';
@@ -22,6 +23,8 @@ import 'package:darbogaz/features/analysis/pc_missing.dart';
 import 'package:darbogaz/features/analysis/plain_verdict.dart';
 import 'package:darbogaz/features/device/add_device_sheet.dart';
 import 'package:darbogaz/features/home/device_grade.dart';
+import 'package:darbogaz/features/performance/next_step.dart';
+import 'package:darbogaz/features/performance/result_text.dart';
 
 /// Where "Ayrıntıları gör" leads: the full analysis of the active device.
 const String kKarneDetailsPath = '/analysis/more';
@@ -65,11 +68,14 @@ class _PcKarne extends ConsumerWidget {
     final conflicts = ref.watch(partConflictsProvider);
     if (conflicts.isNotEmpty) return _PartsDoNotFit(conflicts);
     final general = ref.watch(generalBottleneckProvider);
-    final cpu = ref.watch(buildProvider).cpu;
+    final PcBuild(:cpu, :gpu) = ref.watch(buildProvider);
     final g = ref.watch(pcGradesProvider);
-    if (general == null || cpu == null || g == null) return const PcMissing();
+    if (general == null || cpu == null || gpu == null || g == null) {
+      return const PcMissing();
+    }
     return _KarneBody(
       kind: DeviceKind.pc,
+      model: '${cpu.displayName} + ${gpu.displayName}',
       verdict: pcVerdict(general, cpu: cpu),
       rows: [
         GradeRow(
@@ -168,6 +174,7 @@ class _PhoneKarne extends ConsumerWidget {
     );
     return _KarneBody(
       kind: DeviceKind.phone,
+      model: spec.phone.displayName,
       verdict: phoneVerdict(summary, insights),
       rows: [
         GradeRow(
@@ -221,6 +228,7 @@ class _WatchKarne extends ConsumerWidget {
     final working = report.availableFeatures.length;
     return _KarneBody(
       kind: DeviceKind.watch,
+      model: report.watch.displayName,
       verdict: watchVerdict(report),
       rows: [
         if (fit != null)
@@ -247,44 +255,73 @@ class _WatchKarne extends ConsumerWidget {
   }
 }
 
-/// Verdict, the grades with the overall one, and the way to the details.
+/// Verdict with the overall grade, the grades, what to do next (PC only),
+/// and the ways to the details and to share the result.
 class _KarneBody extends ConsumerWidget {
   const _KarneBody({
     required this.kind,
+    required this.model,
     required this.verdict,
     required this.rows,
   });
 
   final DeviceKind kind;
+
+  /// Hardware name for the copied text.
+  final String model;
   final PlainVerdict verdict;
-  final List<Widget> rows;
+  final List<GradeRow> rows;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      PlainVerdictCard(verdict: verdict),
-      const SizedBox(height: Space.cardGap),
-      SectionCard(
-        title: 'Notların',
-        icon: Icons.assignment_rounded,
-        trailing: switch (ref.watch(overallGradeProvider(kind))) {
-          null => null,
-          final g => VerdictChip('Genel: ${g.word}', tone: g.tone),
-        },
-        child: Column(
-          children: [
-            for (var i = 0; i < rows.length; i++) ...[
-              if (i > 0) const Divider(height: 1),
-              rows[i],
+  Widget build(BuildContext context, WidgetRef ref) {
+    final overall = ref.watch(overallGradeProvider(kind));
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        PlainVerdictCard(verdict: verdict, grade: overall),
+        const SizedBox(height: Space.cardGap),
+        SectionCard(
+          title: 'Notların',
+          icon: Icons.assignment_rounded,
+          child: Column(
+            children: [
+              for (var i = 0; i < rows.length; i++) ...[
+                if (i > 0) const Divider(height: 1),
+                rows[i],
+              ],
             ],
-          ],
+          ),
         ),
-      ),
-      const SizedBox(height: Space.cardGap),
-      DetailsLink(onTap: () => context.push(kKarneDetailsPath)),
-    ],
-  );
+        if (kind == DeviceKind.pc && overall != null) ...[
+          const SizedBox(height: Space.cardGap),
+          NextStepCard(overall: overall, upgrade: verdict.upgrade),
+        ],
+        const SizedBox(height: Space.cardGap),
+        DetailsLink(onTap: () => context.push(kKarneDetailsPath)),
+        if (overall != null) ...[
+          const SizedBox(height: Space.s),
+          Center(
+            child: TertiaryButton(
+              label: 'Sonucu kopyala',
+              icon: Icons.copy_rounded,
+              onPressed: () => copyText(
+                context,
+                resultText(
+                  kind: kind,
+                  model: model,
+                  overall: overall,
+                  grades: [
+                    for (final r in rows) (subject: r.subject, grade: r.grade),
+                  ],
+                ),
+                done: 'Sonuç kopyalandı. İstediğin yere yapıştır.',
+              ),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
 }
 
 class _AddFirst extends ConsumerWidget {

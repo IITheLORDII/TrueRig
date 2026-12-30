@@ -37,7 +37,25 @@ void main() {
       expect(v.tone, isNot(Tone.good));
       // Plain words only; the FPS numbers wait under "Ayrıntıları gör".
       expect(v.detail, isNot(contains('FPS')));
-      expect(v.detail, contains('işlemci'));
+      expect(v.upgrade, PartCategory.cpu);
+      expect(v.tip, contains('işlemci'));
+    });
+
+    test('buying tips stay out of the sentence itself', () {
+      for (final (cpu, gpu) in [
+        ('r5-3600', 'rtx-4090'),
+        ('r5-7600', 'rtx-4060'),
+        ('r7-9800x3d', 'gtx-1650'),
+        ('r7-9800x3d', 'gtx-1050ti'),
+      ]) {
+        final v = verdict(cpu, gpu);
+        expect(v.tip, isNotNull, reason: '$cpu $gpu');
+        expect(
+          v.detail,
+          isNot(matches('En çok fark|en çok fark|güçlü bir işlemci')),
+          reason: '$cpu $gpu',
+        );
+      }
     });
 
     test('games that run smoothly are never a red verdict', () {
@@ -48,7 +66,8 @@ void main() {
       for (final cpu in ['r7-7800x3d', 'r7-9800x3d']) {
         final v = verdict(cpu, 'rtx-5090');
         expect(v.title, contains('normal'), reason: cpu);
-        expect(v.detail, isNot(contains('güçlü bir işlemci')), reason: cpu);
+        expect(v.tip, isNull, reason: cpu);
+        expect(v.upgrade, isNull, reason: cpu);
         expect(v.tone, Tone.good, reason: cpu);
       }
     });

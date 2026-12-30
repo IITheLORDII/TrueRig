@@ -34,9 +34,10 @@ Future<void> showDetectPrompt(BuildContext context, WidgetRef ref) async {
           size: 36,
           color: theme.colorScheme.primary,
         ),
-        title: const Text('Bilgisayarını tanıyalım mı?'),
+        title: const Text('Bilgisayarının notunu görelim mi?'),
         content: Text(
-          'Tarayıcının paylaştığı bilgileri okuruz. Hiçbir şey gönderilmez.',
+          'Tarayıcının söylediği kadarını okuruz, eksik kalanı sen '
+          'seçersin. Hiçbir şey gönderilmez.',
           textAlign: TextAlign.center,
           style: theme.textTheme.bodyMedium?.copyWith(color: ctx.palette.muted),
         ),
@@ -48,7 +49,7 @@ Future<void> showDetectPrompt(BuildContext context, WidgetRef ref) async {
             onPressed: () => Navigator.of(ctx).pop(false),
           ),
           SecondaryButton(
-            label: 'Tanı',
+            label: 'Bakalım',
             icon: Icons.radar_rounded,
             onPressed: () => Navigator.of(ctx).pop(true),
           ),

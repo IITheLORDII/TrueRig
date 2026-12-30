@@ -11,6 +11,7 @@ import 'package:darbogaz/core/theme/app_theme.dart';
 import 'package:darbogaz/core/theme/tokens.dart';
 import 'package:darbogaz/core/widgets/cards.dart';
 import 'package:darbogaz/core/widgets/common.dart';
+import 'package:darbogaz/core/widgets/grade_row.dart';
 import 'package:darbogaz/features/analysis/pc_missing.dart';
 import 'package:darbogaz/features/device/add_device_sheet.dart';
 import 'package:darbogaz/features/home/device_grade.dart';
@@ -35,6 +36,8 @@ class HomeHeroCard extends ConsumerWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final p = context.palette;
+    final kind = deviceToShow(ref, watch: true);
+    final grade = kind == null ? null : ref.watch(overallGradeProvider(kind));
     return Container(
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
@@ -77,8 +80,12 @@ class HomeHeroCard extends ConsumerWidget {
                 BigChoiceTile(
                   icon: Icons.verified_rounded,
                   label: 'Cihazım iyi mi?',
-                  hint: _gradeHint(ref),
-                  color: _gradeColor(context, ref),
+                  hint: _gradeHint(ref, kind, grade),
+                  // The badge follows the grade: no green over a bad result.
+                  color: kind == null
+                      ? p.good
+                      : toneColor(context, grade?.tone ?? Tone.bad),
+                  trailing: grade == null ? null : GradeDots(grade: grade),
                   onTap: () => openMyReport(context, ref),
                 ),
                 const SizedBox(height: Space.m),
@@ -102,7 +109,7 @@ class HomeHeroCard extends ConsumerWidget {
                   icon: Icons.lightbulb_rounded,
                   label: 'Bana bilgisayar öner',
                   hint: 'Birkaç soruda doğru seçim',
-                  color: kBrandCyan,
+                  color: scheme.primary,
                   onTap: () => context.push('/advisor'),
                 ),
               ],
@@ -115,25 +122,15 @@ class HomeHeroCard extends ConsumerWidget {
 
   /// "PC · Çok iyi" for the device the button talks about, or what is
   /// still missing.
-  static String _gradeHint(WidgetRef ref) {
-    final kind = deviceToShow(ref, watch: true);
+  static String _gradeHint(WidgetRef ref, DeviceKind? kind, Grade? grade) {
     if (kind == null) {
       final missing = missingCorePart(ref.watch(buildProvider));
       return missing == null
           ? 'Cihazını ekle, notunu gör'
           : chooseAlso(missing);
     }
-    final grade = ref.watch(overallGradeProvider(kind));
     // Only a PC whose parts do not fit has no grade.
     return '${kind.label} · ${grade?.word ?? 'Parçalar uymuyor'}';
-  }
-
-  /// The badge follows the grade: no green tick over a bad result.
-  static Color _gradeColor(BuildContext context, WidgetRef ref) {
-    final kind = deviceToShow(ref, watch: true);
-    if (kind == null) return context.palette.good;
-    final grade = ref.watch(overallGradeProvider(kind));
-    return toneColor(context, grade?.tone ?? Tone.bad);
   }
 
   static String _buildHint(PcBuild build) {

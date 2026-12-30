@@ -33,8 +33,8 @@ class PcMissing extends ConsumerWidget {
       return StatView.empty(
         icon: Icons.computer_rounded,
         message:
-            'Bilgisayarını ekle. Oyunlarda ve programlarda nasıl olduğunu '
-            'sade dille söyleyelim.',
+            'Parça bilmen şart değil. Laptopunun ya da hazır bilgisayarının '
+            'adını seç, ne kadar iyi olduğunu söyleyelim.',
         actionLabel: 'Bilgisayarımı ekle',
         onAction: () => showAddDeviceSheet(context, ref, DeviceKind.pc),
       );

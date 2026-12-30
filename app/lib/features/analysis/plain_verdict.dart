@@ -16,11 +16,19 @@ class PlainVerdict {
     required this.title,
     required this.detail,
     required this.tone,
+    this.tip,
+    this.upgrade,
   });
 
   final String title;
   final String detail;
   final Tone tone;
+
+  /// What to buy to make it faster, for screens without advice of their own.
+  final String? tip;
+
+  /// The kind of part worth replacing first; null when no part is.
+  final PartCategory? upgrade;
 }
 
 /// Typical FPS over the game library (geometric mean: one very light game
@@ -34,6 +42,8 @@ double typicalFps(List<FpsEstimate> games) {
 /// Gaming index of the processor class above which nothing noticeably
 /// stronger is sold (Ryzen 7 7800X3D = 100).
 const double kTopCpuScore = 100;
+
+const _gpuTip = 'En çok fark: ekran kartını yükseltmek.';
 
 /// The only verdict while parts do not fit together; the reasons are listed
 /// under it.
@@ -75,35 +85,35 @@ PlainVerdict pcVerdict(SystemBottleneck general, {required Cpu cpu}) {
       title: strong
           ? 'İşlemcin ekran kartını yavaşlatıyor'
           : 'İşlemcin biraz geride kalıyor',
-      detail:
-          '$gamesLine Ekran kartın gücünün bir kısmını kullanamıyor. Daha '
-          'güçlü bir işlemci bu farkı kapatır.',
+      detail: '$gamesLine Ekran kartın gücünün bir kısmını kullanamıyor.',
+      tip: 'Daha güçlü bir işlemci bu farkı kapatır.',
+      upgrade: PartCategory.cpu,
       tone: strong && fps < kFpsSmooth ? Tone.bad : Tone.warn,
     );
   }
   if (fps >= kFpsSmooth) {
     return PlainVerdict(
       title: 'Bilgisayarın oyunlar için iyi',
-      detail:
-          '$gamesLine Parçaların birbirini yavaşlatmıyor. Daha da hızlı '
-          'olsun istersen en çok fark ekran kartıyla olur.',
+      detail: '$gamesLine Parçaların birbirini yavaşlatmıyor.',
+      tip: 'Daha da hızlı olsun istersen en çok fark ekran kartıyla olur.',
+      upgrade: PartCategory.gpu,
       tone: Tone.good,
     );
   }
   if (fps >= kFpsPlayable) {
     return PlainVerdict(
       title: 'Oyunlar oynanır, ekran kartı sınırda',
-      detail:
-          '$gamesLine Yeni oyunlarda ayarları biraz düşürmen gerekebilir. '
-          'En çok fark: ekran kartını yükseltmek.',
+      detail: '$gamesLine Yeni oyunlarda ayarları biraz düşürmen gerekebilir.',
+      tip: _gpuTip,
+      upgrade: PartCategory.gpu,
       tone: Tone.warn,
     );
   }
   return PlainVerdict(
     title: 'Ekran kartın yeni oyunlar için zayıf',
-    detail:
-        '$gamesLine Hafif oyunlar iyi çalışır. En çok fark: ekran kartını '
-        'yükseltmek.',
+    detail: '$gamesLine Hafif oyunlar iyi çalışır.',
+    tip: _gpuTip,
+    upgrade: PartCategory.gpu,
     tone: Tone.bad,
   );
 }

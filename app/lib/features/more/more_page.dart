@@ -46,8 +46,7 @@ class MorePage extends StatelessWidget {
           (
             icon: Icons.science_rounded,
             title: 'Kaydetmeden dene',
-            subtitle:
-                'Model gez, PC topla, karşılaştır. Hiçbir şey kaydedilmez.',
+            subtitle: 'Almadan önce bak. Hiçbir şey kaydedilmez.',
             to: '/try',
           ),
         ]),
@@ -76,7 +75,7 @@ class _Shortcuts extends StatelessWidget {
           (
             icon: Icons.radar_rounded,
             title: 'Bu bilgisayarı otomatik tanı',
-            subtitle: 'Parçaları senin yerine bulalım',
+            subtitle: 'Bulabildiğimizi dolduralım, kalanını sen seç',
             to: '/detect',
           ),
         ]);
@@ -122,7 +121,7 @@ class TryPage extends StatelessWidget {
     body: ListView(
       padding: Insets.page,
       children: const [
-        Footnote('Dene, karşılaştır. Hiçbir şey kaydedilmez.'),
+        Footnote('Almadan önce bak. Hiçbir şey kaydedilmez.'),
         _Group('Ne yapmak istersin?', [
           (
             icon: Icons.travel_explore_rounded,

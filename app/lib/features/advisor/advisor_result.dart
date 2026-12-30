@@ -13,6 +13,7 @@ import 'package:darbogaz/core/theme/tokens.dart';
 import 'package:darbogaz/core/widgets/buttons.dart';
 import 'package:darbogaz/core/widgets/cards.dart';
 import 'package:darbogaz/core/widgets/common.dart';
+import 'package:darbogaz/core/widgets/copy_text.dart';
 import 'package:darbogaz/features/sandbox/sandbox_state.dart';
 
 /// "~28.200 TL": estimates rounded to hundreds (no false precision).
@@ -20,6 +21,37 @@ String roughTl(double v) => '~${formatTl((v / 100).round() * 100.0)}';
 
 String budgetLabel(double? b) =>
     b == null ? 'Bilmiyorum / fark etmez' : '${formatTl(b)}\'ye kadar';
+
+/// The list as plain text, to send to someone who knows computers.
+String adviceShareText(PurchaseAdvice advice, UsageProfile profile) {
+  final lines = [
+    'TrueRig bilgisayar önerileri',
+    [
+      for (final u in profile.uses) u.label,
+      if (profile.uses.contains(Usage.gaming)) profile.gameLevel.label,
+      budgetLabel(profile.budgetTry),
+    ].join(' · '),
+  ];
+  for (final o in advice.options) {
+    final cpu = o.build.cpu?.model;
+    final gpu = o.build.gpu?.model;
+    final missing = [
+      if (cpu != null && !o.name.contains(cpu)) cpu,
+      if (gpu != null && !o.name.contains(gpu)) gpu,
+    ].isNotEmpty;
+    lines.addAll([
+      '',
+      '${o.label}: ${o.name} (${roughTl(o.priceTry)})',
+      if (missing) [cpu, gpu].whereType<String>().join(' + '),
+    ]);
+  }
+  lines.addAll([
+    '',
+    'Fiyatlar kaba tahmin, mağaza fiyatı değil. Dolar kuru tarihi: '
+        '$kUsdTryDate.',
+  ]);
+  return lines.join('\n');
+}
 
 /// Advisor results: fitting systems, then the traps to avoid.
 class AdvisorResult extends ConsumerWidget {
@@ -94,6 +126,16 @@ class AdvisorResult extends ConsumerWidget {
               'bak.',
         ),
         const SizedBox(height: Space.l),
+        if (advice.options.isNotEmpty)
+          TertiaryButton(
+            label: 'Listeyi kopyala',
+            icon: Icons.copy_rounded,
+            onPressed: () => copyText(
+              context,
+              adviceShareText(advice, profile),
+              done: 'Liste kopyalandı. Bilen birine gönderip sorabilirsin.',
+            ),
+          ),
         TertiaryButton(
           label: 'Baştan başla',
           icon: Icons.restart_alt_rounded,

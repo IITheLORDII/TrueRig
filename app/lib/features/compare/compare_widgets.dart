@@ -100,6 +100,64 @@ class SideCard extends StatelessWidget {
   }
 }
 
+/// One sentence saying which side is ahead.
+String verdictHeadline(String mine, String other, ({int a, int b}) wins) {
+  final (:a, :b) = wins;
+  final total = a + b;
+  if (total == 0 || (a - b).abs() <= total * 0.1) {
+    return 'İkisi neredeyse aynı seviyede';
+  }
+  return '${a > b ? mine : other} daha iyi';
+}
+
+/// The verdict as plain text for the clipboard. Takes model names, never
+/// the names the user gave their devices.
+String compareShareText(
+  String mine,
+  String other,
+  List<CompareSection> sections,
+) {
+  final wins = countWins(sections);
+  return [
+    'TrueRig karşılaştırması: $mine ve $other',
+    verdictHeadline(mine, other, wins),
+    '$mine: ${wins.a} başlıkta önde',
+    '$other: ${wins.b} başlıkta önde',
+    for (final r in topDifferences(sections))
+      '${r.label}: ${r.winner == -1 ? mine : other} önde '
+          '(${r.aDisplay} / ${r.bDisplay})',
+    'Bunlar tahmindir, ölçüm değil.',
+  ].join('\n');
+}
+
+/// What to do next while a side is still missing.
+class ComparePrompt extends StatelessWidget {
+  const ComparePrompt({
+    super.key,
+    required this.message,
+    required this.actions,
+  });
+
+  final String message;
+  final List<Widget> actions;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Padding(
+        padding: const EdgeInsets.symmetric(vertical: Space.m),
+        child: Text(
+          message,
+          textAlign: TextAlign.center,
+          style: Theme.of(context).textTheme.bodyLarge,
+        ),
+      ),
+      for (final a in actions) ...[a, const SizedBox(height: Space.s)],
+    ],
+  );
+}
+
 /// "Kim önde?": rows won by each side and a split bar.
 class VerdictCard extends StatelessWidget {
   const VerdictCard({
@@ -129,14 +187,6 @@ class VerdictCard extends StatelessWidget {
     final total = a + b;
     final mineColor = CompareColors.mine(context);
     final otherColor = CompareColors.other(context);
-    final String headline;
-    if (total == 0 || (a - b).abs() <= total * 0.1) {
-      headline = 'İkisi neredeyse aynı seviyede';
-    } else if (a > b) {
-      headline = '$mine daha iyi';
-    } else {
-      headline = '$other daha iyi';
-    }
     return SectionCard(
       hero: true,
       title: 'Kim önde?',
@@ -144,7 +194,10 @@ class VerdictCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(headline, style: theme.textTheme.titleLarge),
+          Text(
+            verdictHeadline(mine, other, wins),
+            style: theme.textTheme.titleLarge,
+          ),
           const SizedBox(height: Space.s),
           ClipRRect(
             borderRadius: BorderRadius.circular(Radii.s),

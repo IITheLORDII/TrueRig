@@ -58,8 +58,11 @@ class PcPanel extends ConsumerWidget {
           ),
         ),
         const SizedBox(height: Space.cardGap),
-        _PrebuiltCard(selection: prebuilt),
-        const SizedBox(height: Space.cardGap),
+        // With nothing chosen yet, the ready-made shortcut comes first.
+        if (build.parts.isEmpty) ...[
+          _PrebuiltCard(selection: prebuilt),
+          const SizedBox(height: Space.cardGap),
+        ],
         _StatusBanner(pcBuild: build, report: report, showPsu: !isLaptop),
         const SizedBox(height: Space.cardGap),
         for (final c in slots) ...[
@@ -97,15 +100,11 @@ class PcPanel extends ConsumerWidget {
               ],
             ),
           ),
-        const SizedBox(height: Space.l),
-        if (build.cpu != null && build.gpu != null) ...[
-          PrimaryButton(
-            onPressed: () => context.go('/analysis'),
-            icon: Icons.assignment_rounded,
-            label: 'Sonuçları gör',
-          ),
-          const SizedBox(height: Space.s),
+        if (build.parts.isNotEmpty) ...[
+          const SizedBox(height: Space.cardGap),
+          _PrebuiltCard(selection: prebuilt),
         ],
+        const SizedBox(height: Space.l),
         if (build.parts.isNotEmpty) ...[
           TertiaryButton(
             label: 'Temizle',
@@ -220,6 +219,13 @@ class _StatusBanner extends StatelessWidget {
       message: psu == null ? null : 'Gereken güç kaynağı: en az $psu W',
       tone: tone,
       icon: icon,
+      action: pcBuild.cpu == null || pcBuild.gpu == null
+          ? null
+          : PrimaryButton(
+              onPressed: () => context.go('/analysis'),
+              icon: Icons.assignment_rounded,
+              label: 'Sonuçları gör',
+            ),
     );
   }
 }
