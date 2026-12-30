@@ -67,9 +67,7 @@ class _SelfPhoneCard extends ConsumerWidget {
         subtitle: const Text('Modelini otomatik tanıdık'),
         trailing: SecondaryButton(
           label: 'Seç',
-          onPressed: () => ref
-              .read(phoneSelectionProvider.notifier)
-              .select(match.phone, socId: match.socId),
+          onPressed: () => useSelfPhone(ref, match),
         ),
       ),
     );

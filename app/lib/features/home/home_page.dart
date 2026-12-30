@@ -80,12 +80,7 @@ class _SelfPhoneBanner extends ConsumerWidget {
       child: ActionChip(
         avatar: const Icon(Icons.phone_iphone_rounded, size: 18),
         label: Text('Bu telefon: ${self.phone.model}'),
-        onPressed: () {
-          ref
-              .read(phoneSelectionProvider.notifier)
-              .select(self.phone, socId: self.socId);
-          ref.read(activeDeviceProvider.notifier).set(DeviceKind.phone);
-        },
+        onPressed: () => useSelfPhone(ref, self),
       ),
     );
   }

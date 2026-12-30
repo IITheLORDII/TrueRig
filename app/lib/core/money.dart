@@ -5,7 +5,9 @@ import 'package:intl/intl.dart';
 
 /// USD → TRY rate used to turn catalog list prices into rough lira
 /// estimates (there is no live price service).
-const double kUsdTry = 41;
+/// Source: TCMB selling rate, 30.12.2026. Refresh both before a release.
+const double kUsdTry = 51.7;
+const String kUsdTryDate = '30.12.2026';
 
 final NumberFormat _tl = NumberFormat.decimalPattern('tr');
 

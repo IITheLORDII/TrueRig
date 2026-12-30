@@ -194,6 +194,9 @@ void main() {
     await search(tester, 'Pixel 8');
     await tapText(tester, 'Google Pixel 8');
     expect(find.text('Kim önde?'), findsOneWidget);
+    expect(find.textContaining('Benim:'), findsNothing);
+    expect(find.textContaining('Birinci: '), findsOneWidget);
+    expect(find.textContaining('İkinci: '), findsOneWidget);
   });
 
   testWidgets('the left side can be my device or another one', (tester) async {
@@ -211,6 +214,10 @@ void main() {
     await tap(tester, find.textContaining('Benim telefonum:'));
     expect(find.text('Benim'), findsOneWidget);
     expect(find.text('Google Pixel 8'), findsWidgets);
+    await tapText(tester, 'Cihaz seç'); // right side
+    await search(tester, 'iPhone 15');
+    await tapText(tester, 'Apple iPhone 15');
+    expect(find.textContaining('Benim: '), findsOneWidget);
 
     await tap(tester, find.text('Google Pixel 8').first);
     await tapText(tester, 'Başka bir telefon seç');

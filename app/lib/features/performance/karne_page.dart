@@ -9,6 +9,7 @@ import 'package:darbogaz/core/grades.dart';
 import 'package:darbogaz/core/providers.dart';
 import 'package:darbogaz/core/router/tab_back.dart';
 import 'package:darbogaz/core/theme/tokens.dart';
+import 'package:darbogaz/core/widgets/buttons.dart';
 import 'package:darbogaz/core/widgets/cards.dart';
 import 'package:darbogaz/core/widgets/common.dart';
 import 'package:darbogaz/core/widgets/details.dart';
@@ -17,16 +18,13 @@ import 'package:darbogaz/core/widgets/flow.dart';
 import 'package:darbogaz/core/widgets/grade_row.dart';
 import 'package:darbogaz/core/widgets/plain_verdict_card.dart';
 import 'package:darbogaz/core/widgets/profile_action.dart';
+import 'package:darbogaz/features/analysis/pc_missing.dart';
 import 'package:darbogaz/features/analysis/plain_verdict.dart';
 import 'package:darbogaz/features/device/add_device_sheet.dart';
+import 'package:darbogaz/features/home/device_grade.dart';
 
 /// Where "Ayrıntıları gör" leads: the full analysis of the active device.
 const String kKarneDetailsPath = '/analysis/more';
-
-/// Local AI defaults, the same ones the "Yapay zekâ (LLM-local)" section
-/// starts with.
-const Quantization _llmQuant = Quantization.q4km;
-const int _llmContext = 8192;
 
 /// "Karne" tab: a report card for the active device. One plain answer,
 /// one grade per subject, and everything technical behind
@@ -64,47 +62,21 @@ class _PcKarne extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final conflicts = ref.watch(partConflictsProvider);
+    if (conflicts.isNotEmpty) return _PartsDoNotFit(conflicts);
     final general = ref.watch(generalBottleneckProvider);
-    if (general == null) {
-      return StatView.empty(
-        icon: Icons.computer_rounded,
-        message:
-            'Bilgisayarını ekle. Oyunlarda ve programlarda nasıl olduğunu '
-            'sade dille söyleyelim.',
-        actionLabel: 'Bilgisayarımı ekle',
-        onAction: () => showAddDeviceSheet(context, ref, DeviceKind.pc),
-      );
-    }
-    final build = ref.watch(buildProvider);
-    final errors = ref
-        .watch(compatibilityProvider)
-        .bySeverity(IssueSeverity.error);
-    const apps = AppEstimator();
-    const ai = LlmEstimator();
-    final games = gradeForFps(typicalFps(general.perGame));
-    final programs = gradeForApps([
-      for (final a in kApps) apps.estimate(a, build),
-    ]);
-    final llm = gradeForLlm([
-      for (final m in kLlmModels)
-        ai.estimate(
-          model: m,
-          quant: _llmQuant,
-          cpu: build.cpu,
-          gpu: build.gpu,
-          ram: build.ram,
-          contextTokens: _llmContext,
-        ),
-    ]);
+    final cpu = ref.watch(buildProvider).cpu;
+    final g = ref.watch(pcGradesProvider);
+    if (general == null || cpu == null || g == null) return const PcMissing();
     return _KarneBody(
-      verdict: pcVerdict(general),
-      warning: errors.isEmpty ? null : errors.first.message,
+      kind: DeviceKind.pc,
+      verdict: pcVerdict(general, cpu: cpu),
       rows: [
         GradeRow(
           icon: Icons.sports_esports_rounded,
           subject: 'Oyunlar',
-          grade: games,
-          note: switch (games) {
+          grade: g.games,
+          note: switch (g.games) {
             Grade.great => 'Oyunlar akıcı çalışır',
             Grade.ok => 'Oynanır, bazen ayar düşürmen gerekir',
             Grade.weak => 'Yeni oyunlar takılır',
@@ -113,8 +85,8 @@ class _PcKarne extends ConsumerWidget {
         GradeRow(
           icon: Icons.school_rounded,
           subject: 'Ödev ve programlar',
-          grade: programs,
-          note: switch (programs) {
+          grade: g.programs,
+          note: switch (g.programs) {
             Grade.great => 'Ödev, çizim ve video programları rahat çalışır',
             Grade.ok => 'Çoğu program rahat, birkaçı yavaş',
             Grade.weak => 'Ağır programlar zorlanır',
@@ -123,8 +95,8 @@ class _PcKarne extends ConsumerWidget {
         GradeRow(
           icon: Icons.smart_toy_rounded,
           subject: 'Yapay zekâ (LLM-local)',
-          grade: llm,
-          note: switch (llm) {
+          grade: g.llm,
+          note: switch (g.llm) {
             Grade.great => 'Yapay zekâ bilgisayarında rahat çalışır',
             Grade.ok => 'Küçük yapay zekâ modelleri çalışır',
             Grade.weak => 'Yapay zekâ çok yavaş çalışır',
@@ -135,13 +107,54 @@ class _PcKarne extends ConsumerWidget {
   }
 }
 
+/// The one answer for parts that do not work together: every reason, no
+/// grades.
+class _PartsDoNotFit extends StatelessWidget {
+  const _PartsDoNotFit(this.conflicts);
+
+  final List<CompatibilityIssue> conflicts;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      const PlainVerdictCard(verdict: kPartsConflictVerdict),
+      const SizedBox(height: Space.cardGap),
+      SectionCard(
+        title: 'Neden?',
+        icon: Icons.fact_check_rounded,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final i in conflicts)
+              BulletRow(
+                i.message,
+                icon: Icons.error_rounded,
+                color: toneColor(context, Tone.bad),
+              ),
+          ],
+        ),
+      ),
+      const SizedBox(height: Space.cardGap),
+      PrimaryButton(
+        label: 'Parçaları değiştir',
+        icon: Icons.handyman_rounded,
+        onPressed: () => context.go('/devices?kind=pc'),
+      ),
+      const SizedBox(height: Space.cardGap),
+      DetailsLink(onTap: () => context.push(kKarneDetailsPath)),
+    ],
+  );
+}
+
 class _PhoneKarne extends ConsumerWidget {
   const _PhoneKarne();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final spec = ref.watch(phoneSpecProvider);
-    if (spec == null) {
+    final g = ref.watch(phoneGradesProvider);
+    if (spec == null || g == null) {
       return const _AddFirst(
         kind: DeviceKind.phone,
         icon: Icons.smartphone_rounded,
@@ -153,17 +166,15 @@ class _PhoneKarne extends ConsumerWidget {
       spec,
       currentYear: DateTime.now().year,
     );
-    final games = gradeForPhoneTier(summary.tier);
-    final usage = gradeForUsage(insights.usage);
-    final battery = gradeForBatteryHours(insights.screenOnHours);
     return _KarneBody(
+      kind: DeviceKind.phone,
       verdict: phoneVerdict(summary, insights),
       rows: [
         GradeRow(
           icon: Icons.sports_esports_rounded,
           subject: 'Oyunlar',
-          grade: games,
-          note: switch (games) {
+          grade: g.games,
+          note: switch (g.games) {
             Grade.great => 'Oyunları akıcı oynar',
             Grade.ok => 'Oyunları orta ayarda oynar',
             Grade.weak => 'Ağır oyunlarda zorlanır',
@@ -172,8 +183,8 @@ class _PhoneKarne extends ConsumerWidget {
         GradeRow(
           icon: Icons.apps_rounded,
           subject: 'Uygulamalar',
-          grade: usage,
-          note: switch (usage) {
+          grade: g.usage,
+          note: switch (g.usage) {
             Grade.great => 'Günlük uygulamalar hızlı açılır',
             Grade.ok => 'Günlük işler için yeterli',
             Grade.weak => 'Uygulamalar yavaş açılabilir',
@@ -182,7 +193,7 @@ class _PhoneKarne extends ConsumerWidget {
         GradeRow(
           icon: Icons.battery_charging_full_rounded,
           subject: 'Pil',
-          grade: battery,
+          grade: g.battery,
           note: 'Yaklaşık ${insights.screenOnHours.round()} saat dayanır',
         ),
       ],
@@ -196,18 +207,20 @@ class _WatchKarne extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final report = ref.watch(watchReportProvider);
-    if (report == null) {
+    final g = ref.watch(watchGradesProvider);
+    if (report == null || g == null) {
       return const _AddFirst(
         kind: DeviceKind.watch,
         icon: Icons.watch_rounded,
         message: 'Saatini ekle, telefonunla uyumunu gösterelim.',
       );
     }
-    final fit = gradeForWatchFit(report);
+    final fit = g.fit;
     final days = report.batteryDays;
     final all = report.watch.features.length;
     final working = report.availableFeatures.length;
     return _KarneBody(
+      kind: DeviceKind.watch,
       verdict: watchVerdict(report),
       rows: [
         if (fit != null)
@@ -224,7 +237,7 @@ class _WatchKarne extends ConsumerWidget {
         GradeRow(
           icon: Icons.battery_charging_full_rounded,
           subject: 'Pil',
-          grade: gradeForWatchBattery(days),
+          grade: g.battery,
           note: days >= 1
               ? 'Yaklaşık ${days.round()} gün dayanır'
               : 'Yaklaşık ${report.watch.batteryHours} saat dayanır',
@@ -234,32 +247,31 @@ class _WatchKarne extends ConsumerWidget {
   }
 }
 
-/// Verdict, an optional "parts do not fit" warning, the grades and the
-/// way to the details.
-class _KarneBody extends StatelessWidget {
-  const _KarneBody({required this.verdict, required this.rows, this.warning});
+/// Verdict, the grades with the overall one, and the way to the details.
+class _KarneBody extends ConsumerWidget {
+  const _KarneBody({
+    required this.kind,
+    required this.verdict,
+    required this.rows,
+  });
 
+  final DeviceKind kind;
   final PlainVerdict verdict;
   final List<Widget> rows;
-  final String? warning;
 
   @override
-  Widget build(BuildContext context) => Column(
+  Widget build(BuildContext context, WidgetRef ref) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       PlainVerdictCard(verdict: verdict),
-      if (warning != null) ...[
-        const SizedBox(height: Space.cardGap),
-        Notice(
-          title: 'Bazı parçalar birbirine uymuyor',
-          message: warning,
-          tone: Tone.bad,
-        ),
-      ],
       const SizedBox(height: Space.cardGap),
       SectionCard(
         title: 'Notların',
         icon: Icons.assignment_rounded,
+        trailing: switch (ref.watch(overallGradeProvider(kind))) {
+          null => null,
+          final g => VerdictChip('Genel: ${g.word}', tone: g.tone),
+        },
         child: Column(
           children: [
             for (var i = 0; i < rows.length; i++) ...[

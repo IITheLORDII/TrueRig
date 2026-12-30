@@ -112,9 +112,13 @@ Grade gradeForWatchBattery(double days) => days >= kWatchBatteryGreatDays
     ? Grade.ok
     : Grade.weak;
 
-/// Overall grade from the tone of a plain verdict.
-Grade gradeForTone(Tone tone) => switch (tone) {
-  Tone.good => Grade.great,
-  Tone.bad => Grade.weak,
-  Tone.warn || Tone.brand || Tone.neutral => Grade.ok,
-};
+/// Overall grade from the subject grades (at least one, the main subject
+/// first): the middle one of three, the lower of two, or the only one. It is
+/// "Çok iyi" only when the main subject is and no subject is "Zayıf", so it
+/// never contradicts the verdict or a grade shown under it.
+Grade overallGrade(List<Grade> grades) {
+  final sorted = [...grades]..sort((a, b) => a.dots.compareTo(b.dots));
+  final middle = sorted[(sorted.length - 1) ~/ 2];
+  final spoiled = grades.first != Grade.great || sorted.first == Grade.weak;
+  return middle == Grade.great && spoiled ? Grade.ok : middle;
+}

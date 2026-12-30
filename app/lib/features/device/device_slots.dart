@@ -9,6 +9,9 @@ import 'package:darbogaz/core/widgets/app_controls.dart';
 import 'package:darbogaz/core/widgets/buttons.dart';
 import 'package:darbogaz/core/widgets/flow.dart';
 
+/// Longer device names end with "…", leaving room for the next chip.
+const double _maxLabelWidth = 160;
+
 /// Chips for every saved device of [kind] + "Ekle", and a "⋯" menu to
 /// rename or delete the selected one (long press on a chip works too).
 class DeviceSlotBar extends ConsumerWidget {
@@ -28,21 +31,41 @@ class DeviceSlotBar extends ConsumerWidget {
       child: Row(
         children: [
           Expanded(
-            child: ListView(
-              scrollDirection: Axis.horizontal,
+            child: Row(
               children: [
-                for (var i = 0; i < list.length; i++)
-                  Padding(
-                    padding: const EdgeInsets.only(right: Space.xs),
-                    child: GestureDetector(
-                      onLongPress: () => _menu(context, ref, i),
-                      child: ChoiceChip(
-                        label: Text(ctl.labelOf(kind, i)),
-                        selected: i == active,
-                        onSelected: (_) => ctl.switchTo(kind, i),
-                      ),
+                Flexible(
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: [
+                        for (var i = 0; i < list.length; i++)
+                          Padding(
+                            padding: const EdgeInsets.only(right: Space.xs),
+                            child: _KeepInView(
+                              active: i == active,
+                              child: GestureDetector(
+                                onLongPress: () => _menu(context, ref, i),
+                                child: ChoiceChip(
+                                  label: ConstrainedBox(
+                                    constraints: const BoxConstraints(
+                                      maxWidth: _maxLabelWidth,
+                                    ),
+                                    child: Text(
+                                      ctl.labelOf(kind, i),
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                  selected: i == active,
+                                  onSelected: (_) => ctl.switchTo(kind, i),
+                                ),
+                              ),
+                            ),
+                          ),
+                      ],
                     ),
                   ),
+                ),
+                // Outside the scrolling part: always in sight.
                 ActionChip(
                   avatar: const Icon(Icons.add_rounded, size: 18),
                   label: Text('${kind.label} ekle'),
@@ -86,6 +109,41 @@ class DeviceSlotBar extends ConsumerWidget {
     final name = await showRenameDialog(context, ctl.labelOf(kind, index));
     if (name != null) ctl.rename(kind, index, name);
   }
+}
+
+/// Scrolls the selected chip into sight, so the name on screen is always
+/// the device being edited.
+class _KeepInView extends StatefulWidget {
+  const _KeepInView({required this.active, required this.child});
+
+  final bool active;
+  final Widget child;
+
+  @override
+  State<_KeepInView> createState() => _KeepInViewState();
+}
+
+class _KeepInViewState extends State<_KeepInView> {
+  @override
+  void initState() {
+    super.initState();
+    if (widget.active) _show();
+  }
+
+  @override
+  void didUpdateWidget(_KeepInView old) {
+    super.didUpdateWidget(old);
+    if (widget.active && !old.active) _show();
+  }
+
+  void _show() => WidgetsBinding.instance.addPostFrameCallback((_) {
+    // Only this strip moves, never the page around it.
+    final box = mounted ? context.findRenderObject() : null;
+    if (box != null) Scrollable.of(context).position.ensureVisible(box);
+  });
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
 
 /// Asks for a device name; null when cancelled.

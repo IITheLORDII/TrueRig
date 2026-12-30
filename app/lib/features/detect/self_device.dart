@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:perf_engine/perf_engine.dart';
 
 import 'package:darbogaz/core/devices.dart';
+import 'package:darbogaz/core/saved_devices.dart';
 import 'package:darbogaz/features/detect/browser_probe.dart';
 
 /// Raw identifier of the phone this app runs on:
@@ -37,3 +38,24 @@ final selfPhoneProvider = FutureProvider<PhoneMatch?>((ref) async {
   if (raw == null || raw.trim().isEmpty) return null;
   return ref.watch(mobileCatalogProvider).matchPhone(raw);
 });
+
+/// "Bu telefon": makes the running phone the active one. A phone that is
+/// already saved is kept; this one gets its own slot (once).
+void useSelfPhone(WidgetRef ref, PhoneMatch self) {
+  final saved = ref.read(savedDevicesProvider.notifier);
+  final known = ref
+      .read(savedDevicesProvider)
+      .of(DeviceKind.phone)
+      .indexWhere((d) => !d.isEmpty && d.data.first == self.phone.id);
+  if (known >= 0) {
+    saved.switchTo(DeviceKind.phone, known);
+  } else {
+    if (ref.read(phoneSelectionProvider) != null) {
+      saved.addNew(DeviceKind.phone);
+    }
+    ref
+        .read(phoneSelectionProvider.notifier)
+        .select(self.phone, socId: self.socId);
+  }
+  ref.read(activeDeviceProvider.notifier).set(DeviceKind.phone);
+}

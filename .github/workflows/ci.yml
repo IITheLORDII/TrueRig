@@ -33,7 +33,10 @@ jobs:
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
         with:
           channel: stable
-      - run: flutter pub get
+          # Pinned: a new stable must not turn CI red by itself.
+          flutter-version: 3.47.6
+      - run: flutter pub get --enforce-lockfile
       - run: dart format --set-exit-if-changed lib test
       - run: flutter analyze --fatal-infos
       - run: flutter test --coverage
+      - run: flutter build web --release --pwa-strategy=none --csp --no-web-resources-cdn

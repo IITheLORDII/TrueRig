@@ -253,22 +253,3 @@ Future<bool> confirmAction(
   );
   return ok ?? false;
 }
-
-/// Short snackbar with an optional "Geri al".
-void showUndoSnack(
-  BuildContext context,
-  String message, {
-  VoidCallback? onUndo,
-}) {
-  final messenger = ScaffoldMessenger.of(context);
-  messenger
-    ..hideCurrentSnackBar()
-    ..showSnackBar(
-      SnackBar(
-        content: Text(message),
-        action: onUndo == null
-            ? null
-            : SnackBarAction(label: 'Geri al', onPressed: onUndo),
-      ),
-    );
-}

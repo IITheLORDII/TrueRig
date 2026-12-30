@@ -85,8 +85,8 @@ class CompatibilityChecker {
       yield CompatibilityIssue(
         code: 'socket_mismatch',
         severity: IssueSeverity.error,
-        message: '${cpu.model} ${cpu.socket} soketli, ${mb.model} ise '
-            '${mb.socket}. Bu işlemci bu anakarta takılamaz.',
+        message: '${cpu.model} bu anakarta takılmaz: yuvaları farklı '
+            '(işlemci ${cpu.socket}, ${mb.model} ${mb.socket}).',
         involved: const [PartCategory.cpu, PartCategory.motherboard],
       );
       return;

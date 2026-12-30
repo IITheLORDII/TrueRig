@@ -137,15 +137,8 @@ class _PartPickerPageState extends ConsumerState<PartPickerPage> {
       for (final p in parts)
         _Row(
           p,
-          checker
-              .check(build.withPart(p))
-              .issues
-              .where(
-                (i) =>
-                    i.severity == IssueSeverity.error &&
-                    !_incompleteBuild.contains(i.code) &&
-                    i.involved.contains(widget.category),
-              )
+          partConflicts(checker.check(build.withPart(p)))
+              .where((i) => i.involved.contains(widget.category))
               .map((i) => i.message)
               .toList(growable: false),
         ),
@@ -157,10 +150,6 @@ class _PartPickerPageState extends ConsumerState<PartPickerPage> {
     ];
   }
 }
-
-/// Errors about a part that is simply not chosen yet (e.g. a CPU without
-/// graphics before the graphics card is picked): not an incompatibility.
-const _incompleteBuild = {'no_display_output'};
 
 class _Row {
   const _Row(this.part, this.errors);
@@ -183,7 +172,7 @@ class _PartRow extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final price = row.part.refPriceUsd;
     return PickerTile(
-      leading: PartThumb(imageUrl: null, fallbackIcon: row.part.category.icon),
+      leading: PartThumb(fallbackIcon: row.part.category.icon),
       title: row.part.displayName,
       subtitle: partSubtitle(row.part),
       warning: row.errors.isEmpty ? null : row.errors.first,

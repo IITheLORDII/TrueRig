@@ -31,12 +31,25 @@ double typicalFps(List<FpsEstimate> games) {
   return math.exp(logSum / games.length);
 }
 
+/// Gaming index of the processor class above which nothing noticeably
+/// stronger is sold (Ryzen 7 7800X3D = 100).
+const double kTopCpuScore = 100;
+
+/// The only verdict while parts do not fit together; the reasons are listed
+/// under it.
+const kPartsConflictVerdict = PlainVerdict(
+  title: 'Bu parçalar birlikte çalışmaz',
+  detail: 'Önce uymayan parçaları değiştir, sonra notunu gösterelim.',
+  tone: Tone.bad,
+);
+
 /// A graphics card that sets the frame rate is normal in games; only a
 /// processor holding the card back is a real bottleneck. So GPU-limited
-/// systems are judged by their FPS, CPU-limited ones by the gap.
+/// systems are judged by their FPS, CPU-limited ones by the gap (never red
+/// while games still run smoothly).
 /// Plain words only (no FPS numbers): the numbers wait under
 /// "Ayrıntıları gör".
-PlainVerdict pcVerdict(SystemBottleneck general) {
+PlainVerdict pcVerdict(SystemBottleneck general, {required Cpu cpu}) {
   final pct = general.bottleneckPercent;
   final fps = typicalFps(general.perGame);
   final gamesLine = fps >= kFpsSmooth
@@ -46,6 +59,16 @@ PlainVerdict pcVerdict(SystemBottleneck general) {
       : 'Yeni oyunlar takılır.';
   final cpuLimited = general.limiter == Limiter.cpu && pct >= 10;
 
+  if (cpuLimited && cpu.gamingScore >= kTopCpuScore) {
+    return PlainVerdict(
+      title: 'Sınır işlemcide, bu normal',
+      detail:
+          '$gamesLine İşlemcin zaten en güçlülerden. Bu çözünürlükte oyunun '
+          'hızını işlemci belirler. Daha net bir ekranda ekran kartın daha '
+          'çok iş yapar.',
+      tone: fps >= kFpsSmooth ? Tone.good : Tone.warn,
+    );
+  }
   if (cpuLimited) {
     final strong = pct >= 20;
     return PlainVerdict(
@@ -55,7 +78,7 @@ PlainVerdict pcVerdict(SystemBottleneck general) {
       detail:
           '$gamesLine Ekran kartın gücünün bir kısmını kullanamıyor. Daha '
           'güçlü bir işlemci bu farkı kapatır.',
-      tone: strong ? Tone.bad : Tone.warn,
+      tone: strong && fps < kFpsSmooth ? Tone.bad : Tone.warn,
     );
   }
   if (fps >= kFpsSmooth) {

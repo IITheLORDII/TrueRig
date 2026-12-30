@@ -7,8 +7,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:perf_engine/perf_engine.dart';
 
-import 'package:darbogaz/core/devices.dart';
-import 'package:darbogaz/features/device/add_device_sheet.dart';
 import 'package:darbogaz/core/widgets/term_info.dart';
 import 'package:darbogaz/core/providers.dart';
 import 'package:darbogaz/core/theme/app_theme.dart';
@@ -17,9 +15,9 @@ import 'package:darbogaz/core/widgets/app_controls.dart';
 import 'package:darbogaz/core/widgets/bottleneck_gauge.dart';
 import 'package:darbogaz/core/widgets/buttons.dart';
 import 'package:darbogaz/core/widgets/common.dart';
-import 'package:darbogaz/core/widgets/flow.dart';
 import 'package:darbogaz/core/widgets/score_scale.dart';
 import 'package:darbogaz/features/analysis/compatibility_card.dart';
+import 'package:darbogaz/features/analysis/pc_missing.dart';
 import 'package:darbogaz/features/analysis/upgrade_card.dart';
 
 String limiterCaption(Limiter l) => switch (l) {
@@ -42,14 +40,7 @@ class PcSummaryView extends ConsumerWidget {
       padding: Insets.page,
       children: [
         if (general == null)
-          StatView.empty(
-            icon: Icons.speed_rounded,
-            message:
-                'Bilgisayarını ekle. Oyunlarda nasıl olduğunu ve neyin onu '
-                'yavaşlattığını sade dille söyleyelim.',
-            actionLabel: 'Bilgisayarımı ekle',
-            onAction: () => showAddDeviceSheet(context, ref, DeviceKind.pc),
-          )
+          const PcMissing()
         else ...[
           AppSegmented<Resolution>(
             values: Resolution.values,

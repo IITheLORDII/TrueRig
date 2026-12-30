@@ -117,7 +117,7 @@ class PcPanel extends ConsumerWidget {
                 message: 'Bu bilgisayar için seçtiğin tüm parçalar kaldırılır.',
                 confirmLabel: 'Temizle',
               );
-              if (ok) ref.read(buildProvider.notifier).reset();
+              if (ok) ref.read(prebuiltProvider.notifier).clearWithParts();
             },
           ),
         ],
@@ -163,10 +163,7 @@ class _PrebuiltCard extends ConsumerWidget {
             : IconButton(
                 tooltip: 'Hazır sistemi kaldır',
                 icon: const Icon(Icons.close_rounded),
-                onPressed: () {
-                  ref.read(prebuiltProvider.notifier).clear();
-                  ref.read(buildProvider.notifier).reset();
-                },
+                onPressed: ref.read(prebuiltProvider.notifier).clearWithParts,
               ),
         onTap: () => context.push('/pick/prebuilt'),
       ),
@@ -188,7 +185,7 @@ class _StatusBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final errors = report.bySeverity(IssueSeverity.error).length;
+    final errors = partConflicts(report).length;
     final warnings = report.bySeverity(IssueSeverity.warning).length;
     final (tone, icon, text) = switch ((
       pcBuild.parts.length,
@@ -242,9 +239,8 @@ class _SlotTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final palette = context.palette;
-    final hasError = report.issues.any(
-      (i) => i.severity == IssueSeverity.error && i.involved.contains(category),
-    );
+    final hasError = partConflicts(report)
+        .any((i) => i.involved.contains(category));
     final selected = part;
     return Card(
       shape: hasError
@@ -256,7 +252,7 @@ class _SlotTile extends ConsumerWidget {
       clipBehavior: Clip.antiAlias,
       child: ListTile(
         contentPadding: const EdgeInsets.symmetric(horizontal: Space.m),
-        leading: PartThumb(imageUrl: null, fallbackIcon: category.icon),
+        leading: PartThumb(fallbackIcon: category.icon),
         title: Text(
           selected?.displayName ?? category.label,
           style: theme.textTheme.titleSmall?.copyWith(
@@ -274,8 +270,10 @@ class _SlotTile extends ConsumerWidget {
             : IconButton(
                 tooltip: 'Kaldır',
                 icon: const Icon(Icons.close_rounded),
-                onPressed: () =>
-                    ref.read(buildProvider.notifier).clear(category),
+                onPressed: () {
+                  ref.read(buildProvider.notifier).clear(category);
+                  ref.read(prebuiltProvider.notifier).markEdited();
+                },
               ),
         onTap: () => context.push('/pick/part/${category.name}'),
       ),

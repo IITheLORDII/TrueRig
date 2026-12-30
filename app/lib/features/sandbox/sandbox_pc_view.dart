@@ -9,6 +9,7 @@ import 'package:perf_engine/perf_engine.dart';
 
 import 'package:darbogaz/features/analysis/plain_verdict.dart';
 import 'package:darbogaz/core/widgets/plain_verdict_card.dart';
+import 'package:darbogaz/core/providers.dart';
 import 'package:darbogaz/core/theme/app_theme.dart';
 import 'package:darbogaz/core/theme/tokens.dart';
 import 'package:darbogaz/core/widgets/app_controls.dart';
@@ -172,7 +173,11 @@ class _SandboxPcResultsState extends State<SandboxPcResults> {
           onChanged: (r) => setState(() => _resolution = r),
         ),
         const SizedBox(height: Space.s),
-        PlainVerdictCard(verdict: pcVerdict(general)),
+        PlainVerdictCard(
+          verdict: partConflicts(report).isEmpty
+              ? pcVerdict(general, cpu: cpu)
+              : kPartsConflictVerdict,
+        ),
         const SizedBox(height: Space.s),
         GeneralBottleneckCard(
           general: general,

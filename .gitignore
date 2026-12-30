@@ -16,3 +16,4 @@ key.properties
 *.keystore
 mpns.txt
 graphify-out/
+.holding/

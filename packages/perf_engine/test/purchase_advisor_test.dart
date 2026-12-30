@@ -94,4 +94,35 @@ void main() {
       }
     }
   });
+
+  group('every use gets a suggestion when no budget is given', () {
+    for (final use in Usage.values) {
+      for (final form in FormChoice.values) {
+        test('${use.name} / ${form.name}', () {
+          final a = advise(UsageProfile(uses: {use}, form: form));
+          expect(a.options, isNotEmpty);
+          for (final o in a.options) {
+            expect(catalog.byId(o.build.ram!.id), isNotNull, reason: o.name);
+          }
+        });
+      }
+    }
+  });
+
+  test('local AI speed is described in plain words, not as a number', () {
+    final a = advise(const UsageProfile(uses: {Usage.ai}));
+    expect(a.options, isNotEmpty);
+    for (final o in a.options) {
+      final speed = advisor.aiTokensPerSec(o.build);
+      expect(o.why, isNot(contains('kelime')), reason: o.why);
+      expect(o.why, isNot(contains('token')), reason: o.why);
+      expect(
+        o.why.toLowerCase(),
+        contains(speed >= 20
+            ? 'yapay zekâ akıcı çalışır'
+            : 'yapay zekâ rahat kullanılır'),
+        reason: '${o.name}: $speed',
+      );
+    }
+  });
 }

@@ -6,12 +6,13 @@ import 'package:perf_engine/perf_engine.dart';
 
 import 'package:darbogaz/core/devices.dart';
 import 'package:darbogaz/core/providers.dart';
+import 'package:darbogaz/core/saved_devices.dart';
 import 'package:darbogaz/features/home/home_page.dart';
 import 'package:darbogaz/features/performance/karne_page.dart';
 
 import 'support.dart';
 
-/// Mismatched AM4 CPU on an AM5 board with an RTX 4090 (CPU bound).
+/// An ordinary processor with an RTX 4090 (CPU bound).
 class _SeededBuild extends BuildController {
   @override
   PcBuild build() {
@@ -19,7 +20,6 @@ class _SeededBuild extends BuildController {
     return PcBuild(
       cpu: c.byId('r5-5600') as Cpu,
       gpu: c.byId('rtx-4090') as Gpu,
-      motherboard: c.byId('msi-b650-tomahawk') as Motherboard,
     );
   }
 }
@@ -76,7 +76,7 @@ void main() {
     tester,
   ) async {
     await pumpApp(tester, build: _SeededBuild.new);
-    expect(find.text('PC · Zayıf'), findsOneWidget); // overall grade
+    expect(find.text('PC · Çok iyi'), findsOneWidget); // overall grade
     await tapText(tester, 'Cihazım iyi mi?');
     // Plain answer and grades first; numbers wait under the details.
     expect(find.text('İşlemcin ekran kartını yavaşlatıyor'), findsOneWidget);
@@ -87,7 +87,6 @@ void main() {
     ]) {
       expect(find.text(t), findsOneWidget, reason: t);
     }
-    expect(find.text('Bazı parçalar birbirine uymuyor'), findsOneWidget);
     expect(find.text('Genel darboğaz'), findsNothing);
 
     await tapText(tester, 'Ayrıntıları gör');
@@ -130,6 +129,29 @@ void main() {
     // The phone is set and graded right away.
     expect(find.textContaining('Telefon · '), findsOneWidget);
     expect(find.textContaining('Bu telefon:'), findsNothing);
+  });
+
+  testWidgets('"Bu telefon" adds; the saved phone stays', (tester) async {
+    await pumpApp(
+      tester,
+      selfId: 'SM-S921B',
+      prefs: await prefsWith({
+        'phone.selection': ['pixel-8', 'tensor-g3', '8'],
+      }),
+    );
+    await tapText(tester, 'Bu telefon: Galaxy S24');
+    await openTab(tester, 'Cihazlarım');
+    expect(find.text('Google Pixel 8'), findsOneWidget);
+    expect(find.text('Samsung Galaxy S24'), findsWidgets);
+
+    // Already saved: goes back to it instead of adding a copy.
+    await tapText(tester, 'Google Pixel 8');
+    await tapText(tester, 'Seç');
+    final c = ProviderScope.containerOf(
+      tester.element(find.byType(NavigationBar)),
+    );
+    expect(c.read(savedDevicesProvider).of(DeviceKind.phone), hasLength(2));
+    expect(c.read(phoneSelectionProvider)?.phoneId, isNot('pixel-8'));
   });
 
   testWidgets('Saatim: pairing card with iPhone, then with an Android', (

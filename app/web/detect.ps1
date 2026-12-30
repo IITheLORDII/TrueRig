@@ -2,19 +2,29 @@
   TrueRig donanim algilama araci
   - Sadece OKUR: islemci, ekran karti, RAM modulleri, anakart.
   - Hicbir sey yuklemez, ayar degistirmez, internete veri GONDERMEZ.
-  - Bilgileri bir koda cevirir, panoya kopyalar ve TrueRig'i bu kodla acar.
-    Kod adres cubugunun '#' kismindadir; tarayici bu kismi sunucuya iletmez.
+  - Bilgileri bir koda cevirir ve panoya kopyalar. Kodu TrueRig sayfasindaki
+    kutuya sen yapistirirsin; arac kendiliginden hicbir site acmaz.
 
-  Kullanim: dosyaya sag tikla -> "PowerShell ile calistir"
-            ya da: powershell -ExecutionPolicy Bypass -File detect.ps1 [-NoOpen]
+  Kullanim: powershell -NoProfile -ExecutionPolicy Bypass -File detect.ps1 [-Site https://...] [-Json]
 #>
 param(
-  [string]$Site = 'https://truerig.app',
-  [switch]$NoOpen,
+  [string]$Site = '',
   [switch]$Json
 )
 
 $ErrorActionPreference = 'Stop'
+
+# Pencere hemen kapanmasin; hata da okunabilsin.
+function Wait-Close {
+  if ($Json -or [Console]::IsInputRedirected) { return }
+  Read-Host 'Kapatmak icin Enter tusuna bas' | Out-Null
+}
+trap {
+  Write-Host 'Donanim okunamadi. Parcalarini TrueRig icinde elle secebilirsin.' -ForegroundColor Red
+  Write-Host $_
+  Wait-Close
+  exit 1
+}
 
 function Clean([string]$s) {
   if ($null -eq $s) { return $null }
@@ -52,16 +62,17 @@ Write-Host ''
 Write-Host 'Algilanan donanim:' -ForegroundColor Cyan
 Write-Host ("  Islemci   : {0} ({1}C/{2}T)" -f $report.cpu, $report.cores, $report.threads)
 $gpus | ForEach-Object { Write-Host "  Ekran k.  : $_" }
-$total = ($ram | Measure-Object -Property gb -Sum).Sum
+$total = ($ram | ForEach-Object { $_.gb } | Measure-Object -Sum).Sum
 Write-Host ("  RAM       : {0} GB, {1} modul" -f $total, $ram.Count)
 Write-Host ("  Anakart   : {0}" -f $report.board)
 Write-Host ''
 
-try { Set-Clipboard -Value $code; Write-Host 'Kod panoya kopyalandi.' -ForegroundColor Green }
+try { Set-Clipboard -Value $code; Write-Host 'Kod panoya kopyalandi. TrueRig sayfasindaki kutuya yapistir.' -ForegroundColor Green }
 catch { Write-Host 'Kod (kopyalayip siteye yapistirin):' -ForegroundColor Yellow }
 Write-Host $code
 Write-Host ''
 
-if (-not $NoOpen) {
+if ($Site -match '^https://[^\s"]+$') {
   Start-Process ("{0}/#/detect?hw={1}" -f $Site.TrimEnd('/'), $code)
 }
+Wait-Close

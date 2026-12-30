@@ -1,5 +1,5 @@
 name: darbogaz
-description: "PC darboğaz, uyumluluk, FPS ve fiyat karşılaştırma uygulaması."
+description: "Bilgisayarın, telefonun ve saatin ne kadar iyi, parçaların uyuyor mu, oyunlar nasıl çalışır: sade Türkçeyle öğren."
 publish_to: 'none'
 version: 1.0.0+1
 
@@ -17,7 +17,6 @@ dependencies:
   intl: ^0.20.3
   perf_engine:
     path: ../packages/perf_engine
-  cached_network_image: ^4.0.4
   web: ^1.1.1
   shared_preferences: ^2.5.6
   device_info_plus: ^13.3.0
@@ -32,6 +31,9 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/fonts/Inter-OFL.txt
+    - assets/fonts/JetBrainsMono-OFL.txt
 
   # Bundled (OFL 1.1, licenses next to the files): no font download at run
   # time, so no request to Google with the user's address.

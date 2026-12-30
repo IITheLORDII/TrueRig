@@ -9,11 +9,17 @@ void main() {
   final mobile = MobileCatalog.seed();
   const analyzer = SystemBottleneckAnalyzer();
 
-  SystemBottleneck pc(String cpu, String gpu) => analyzer.analyze(
-    cpu: parts.byId(cpu)! as Cpu,
-    gpu: parts.byId(gpu)! as Gpu,
-    resolution: Resolution.p1080,
-  );
+  PlainVerdict verdict(String cpuId, String gpuId) {
+    final cpu = parts.byId(cpuId)! as Cpu;
+    return pcVerdict(
+      analyzer.analyze(
+        cpu: cpu,
+        gpu: parts.byId(gpuId)! as Gpu,
+        resolution: Resolution.p1080,
+      ),
+      cpu: cpu,
+    );
+  }
 
   PhoneSpec phone(String id) {
     final p = mobile.phone(id)!;
@@ -26,7 +32,7 @@ void main() {
 
   group('pcVerdict', () {
     test('weak CPU with a top GPU names the CPU', () {
-      final v = pcVerdict(pc('r5-3600', 'rtx-4090'));
+      final v = verdict('r5-3600', 'rtx-4090');
       expect(v.title, contains('İşlemcin'));
       expect(v.tone, isNot(Tone.good));
       // Plain words only; the FPS numbers wait under "Ayrıntıları gör".
@@ -34,15 +40,28 @@ void main() {
       expect(v.detail, contains('işlemci'));
     });
 
+    test('games that run smoothly are never a red verdict', () {
+      expect(verdict('r5-5600', 'rtx-4090').tone, Tone.warn);
+    });
+
+    test('a top processor is not told to buy a stronger one', () {
+      for (final cpu in ['r7-7800x3d', 'r7-9800x3d']) {
+        final v = verdict(cpu, 'rtx-5090');
+        expect(v.title, contains('normal'), reason: cpu);
+        expect(v.detail, isNot(contains('güçlü bir işlemci')), reason: cpu);
+        expect(v.tone, Tone.good, reason: cpu);
+      }
+    });
+
     test('weak GPU with a top CPU is judged by FPS', () {
-      final v = pcVerdict(pc('r7-9800x3d', 'gtx-1650'));
+      final v = verdict('r7-9800x3d', 'gtx-1650');
       // "Oyunlar oynanır, ekran kartı sınırda" or "Ekran kartın ... zayıf".
       expect(v.title, contains('kran kart'));
       expect(v.tone, isNot(Tone.good));
     });
 
     test('a normal mid-range pair is called good, not weak', () {
-      final v = pcVerdict(pc('r5-7600', 'rtx-4060'));
+      final v = verdict('r5-7600', 'rtx-4060');
       expect(v.title, 'Bilgisayarın oyunlar için iyi');
       expect(v.tone, Tone.good);
     });

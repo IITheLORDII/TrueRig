@@ -220,7 +220,7 @@ class _FpsDetailPageState extends ConsumerState<FpsDetailPage> {
         const Explain(
           question: 'Bu sayılar nasıl hesaplanıyor?',
           answer:
-              'Her parçanın gücü bağımsız testlerden alınır. İşlemcinin '
+              'Her parçaya yaklaşık bir güç puanı verilir. İşlemcinin '
               'hazırlayabildiği ve ekran kartının çizebildiği kare sayıları '
               'ayrı hesaplanır; RAM işlemciyi, ekran kartı belleği ekran '
               'kartını etkiler. Sonuç ikisinin birleşimidir.',

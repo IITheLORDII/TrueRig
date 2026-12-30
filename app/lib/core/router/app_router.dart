@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:perf_engine/perf_engine.dart';
@@ -5,6 +7,7 @@ import 'package:perf_engine/perf_engine.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:darbogaz/features/advisor/advisor_page.dart';
 import 'package:darbogaz/features/analysis/fps_detail_page.dart';
+import 'package:darbogaz/core/router/not_found_page.dart';
 import 'package:darbogaz/core/router/tab_back.dart';
 import 'package:darbogaz/features/onboarding/onboarding_page.dart';
 import 'package:darbogaz/core/devices.dart';
@@ -39,6 +42,7 @@ bool _returns(GoRouterState s) => s.uri.queryParameters['mode'] == 'return';
 GoRouter createRouter() => GoRouter(
   navigatorKey: _rootKey,
   initialLocation: '/splash',
+  errorBuilder: (_, _) => const NotFoundPage(),
   routes: [
     // Everyone lands on Ana Sayfa; the website asks about detection there.
     // First launch shows the welcome tour; later launches go straight on.
@@ -113,9 +117,8 @@ GoRouter createRouter() => GoRouter(
           routes: [
             GoRoute(
               path: '/devices',
-              builder: (_, state) => DevicesPage(
-                initialKind: _kindNamed(state.uri.queryParameters['kind']),
-              ),
+              redirect: _openDeviceSection,
+              builder: (_, _) => const DevicesPage(),
             ),
           ],
         ),
@@ -131,6 +134,23 @@ GoRouter createRouter() => GoRouter(
     ),
   ],
 );
+
+/// `/devices?kind=pc` selects that section, then continues to the plain
+/// address: the tab stays alive, so the same link has to work every time,
+/// and returning by the tab must not repeat an old choice.
+String? _openDeviceSection(BuildContext context, GoRouterState state) {
+  if (!state.uri.queryParameters.containsKey('kind')) return null;
+  final kind = _kindNamed(state.uri.queryParameters['kind']);
+  if (kind != null) {
+    final active = ProviderScope.containerOf(
+      context,
+      listen: false,
+    ).read(activeDeviceProvider.notifier);
+    // The first address is resolved during a build; set it right after.
+    scheduleMicrotask(() => active.set(kind));
+  }
+  return '/devices';
+}
 
 DeviceKind? _kindNamed(String? name) {
   for (final k in DeviceKind.values) {

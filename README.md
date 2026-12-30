@@ -26,8 +26,10 @@ packages/perf_engine/     Saf Dart hesap motoru + seed katalog (offline)
 > yola taşı.
 
 ```bash
-cd C:/src/darbogaz/packages/perf_engine && dart test
-cd C:/src/darbogaz/app && flutter test
+# Flutter 3.47.6 (CI de bu sürümü kullanır)
+# Junction yoksa bir kez (cmd): mklink /J C:\src\darbogaz "<proje klasörü>"
+cd C:/src/darbogaz/packages/perf_engine && dart pub get && dart test
+cd C:/src/darbogaz/app && flutter pub get && flutter test
 cd C:/src/darbogaz/app && flutter run
 ```
 
@@ -37,8 +39,8 @@ cd C:/src/darbogaz/app && flutter run
 cd C:/src/darbogaz/app && flutter build web --release --pwa-strategy=none --csp --no-web-resources-cdn
 ```
 
-`build/web` statik olarak herhangi bir yerde yayınlanabilir; site `#/detect`
-ekranıyla açılır. `--csp` ve `--no-web-resources-cdn` gerekli: sayfadaki
+`build/web` statik olarak herhangi bir yerde yayınlanabilir; site Ana
+Sayfa ile açılır. `--csp` ve `--no-web-resources-cdn` gerekli: sayfadaki
 içerik güvenlik politikası (CSP) yalnızca kendi sunucumuzdaki kodu çalıştırır.
 `web/_headers` dosyası Netlify / Cloudflare Pages biçiminde güvenlik
 başlıklarını (çerçeveye gömmeyi yasaklama, HSTS vb.) içerir; başka bir
@@ -52,10 +54,10 @@ tümleşik GPU'yu raporlar; ekran bunu algılayıp uyarır.
 
 **Tam algılama:** `web/detect.ps1` (sitede `/detect.ps1`) yalnızca WMI'dan
 okur (Win32_Processor, Win32_VideoController, Win32_PhysicalMemory,
-Win32_BaseBoard). Sonucu base64url koda çevirir ve siteyi
-`#/detect?hw=<kod>` ile açar. `#` sonrası tarayıcıdan sunucuya gitmez.
-`-Json` parametresiyle sadece JSON yazdırır, `-NoOpen` ile tarayıcıyı açmaz,
-`-Site` ile adres değiştirilir.
+Win32_BaseBoard). Sonucu base64url koda çevirip panoya kopyalar;
+kullanıcı kodu sayfadaki kutuya yapıştırır. Araç kendiliğinden site açmaz.
+`-Site https://<adres>` verilirse siteyi `#/detect?hw=<kod>` ile açar
+(`#` sonrası sunucuya gitmez), `-Json` yalnızca JSON yazdırır.
 
 ## Android sürüm imzası
 
@@ -82,7 +84,14 @@ Referans platform: Ryzen 7 7800X3D + RTX 4090, Ultra. Her oyun için
 `cpuRefFps` ve çözünürlük başına `gpuRefFps` kalibre edilir; sistemin FPS'i
 CPU ve GPU limitlerinin yumuşak minimumudur. Darboğaz % = `1 − min/max`.
 LLM hızı = bellek bant genişliği / token başına okunan bayt (MoE'de aktif
-parametre). Değerler tahmindir; arayüzde aralık ve güven düzeyiyle gösterilir.
+parametre). Değerler ölçüm değil, tahmindir.
+
+## Yayın öncesi veri kontrolü
+
+- `app/lib/core/money.dart`: `kUsdTry` ve `kUsdTryDate` (TCMB satış kuru)
+- `packages/perf_engine/lib/src/data/`: `refPriceUsd` liste fiyatları, yeni
+  işlemci, ekran kartı, telefon ve saatler
+- `advisor/purchase_advisor.dart`: `kLaptopTierUsd` ve önerilen parça listeleri
 
 ## Yol haritası
 

@@ -107,12 +107,16 @@ class VerdictCard extends StatelessWidget {
     required this.mine,
     required this.other,
     required this.wins,
+    this.leftIsMine = false,
     this.highlights = const [],
   });
 
   final String mine;
   final String other;
   final ({int a, int b}) wins;
+
+  /// The left side is the user's own device, not one from the catalog.
+  final bool leftIsMine;
 
   /// Biggest differences, shown as plain lines under the headline.
   final List<CompareRow> highlights;
@@ -171,14 +175,14 @@ class VerdictCard extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  'Benim: $a başlıkta önde',
+                  '${leftIsMine ? 'Benim' : 'Birinci'}: $a başlıkta önde',
                   style: theme.textTheme.labelMedium?.copyWith(
                     color: mineColor,
                   ),
                 ),
               ),
               Text(
-                'Diğeri: $b başlıkta önde',
+                '${leftIsMine ? 'Diğeri' : 'İkinci'}: $b başlıkta önde',
                 style: theme.textTheme.labelMedium?.copyWith(color: otherColor),
               ),
             ],

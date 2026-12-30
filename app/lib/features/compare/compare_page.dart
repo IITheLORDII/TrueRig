@@ -195,6 +195,7 @@ class _ComparePageState extends ConsumerState<ComparePage> {
       DeviceKind.watch => _watch(),
     };
     final sections = c.sections;
+    final leftIsMine = _mine.containsKey(kind) && !_leftPicked(kind);
 
     return Scaffold(
       bottomNavigationBar: const InnerNavBar(),
@@ -217,9 +218,7 @@ class _ComparePageState extends ConsumerState<ComparePage> {
             children: [
               Expanded(
                 child: SideCard(
-                  caption: _mine.containsKey(kind) && !_leftPicked(kind)
-                      ? 'Benim'
-                      : 'Birinci',
+                  caption: leftIsMine ? 'Benim' : 'Birinci',
                   name: c.mine ?? 'Cihaz seç',
                   color: CompareColors.mine(context),
                   highlight: c.mine == null,
@@ -240,7 +239,7 @@ class _ComparePageState extends ConsumerState<ComparePage> {
               ),
               Expanded(
                 child: SideCard(
-                  caption: 'Karşılaştırılan',
+                  caption: leftIsMine ? 'Karşılaştırılan' : 'İkinci',
                   name: c.other ?? 'Cihaz seç',
                   color: CompareColors.other(context),
                   highlight: c.other == null,
@@ -268,6 +267,7 @@ class _ComparePageState extends ConsumerState<ComparePage> {
               mine: c.mine!,
               other: c.other!,
               wins: countWins(sections),
+              leftIsMine: leftIsMine,
               highlights: topDifferences(sections),
             ),
             const SizedBox(height: Space.cardGap),

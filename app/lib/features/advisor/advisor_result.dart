@@ -85,8 +85,13 @@ class AdvisorResult extends ConsumerWidget {
         const ExplainNote(
           question: 'Fiyatlar nasıl hesaplandı?',
           answer:
-              'Bunlar tahmini fiyatlardır: ürünün liste fiyatı dolar kuruyla '
-              'çevrildi, vergiler eklendi. Mağaza fiyatları farklı olabilir.',
+              'Bunlar kaba tahminlerdir, mağaza fiyatı değildir. Liste '
+              'fiyatları $kUsdTryDate tarihli dolar kuruyla çevrildi, '
+              'vergiler eklendi. Masaüstünde yalnızca kasa ve içindekiler '
+              'var: ekran, klavye, fare ve Windows dahil değil. Laptopta '
+              'fiyat, o ekran kartı sınıfının yaklaşık fiyatıdır. RAM ve '
+              'ekran kartı fiyatları hızlı değişiyor; almadan önce mağazaya '
+              'bak.',
         ),
         const SizedBox(height: Space.l),
         TertiaryButton(

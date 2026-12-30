@@ -222,4 +222,138 @@ void main() {
       expect(res.unmatched, hasLength(2));
     });
   });
+
+  group('detected RAM is always a catalog part', () {
+    final detector = HardwareDetector(matcher);
+    const desktop = 'AMD Ryzen 5 5600 6-Core Processor';
+    const laptop = '12th Gen Intel(R) Core(TM) i5-12450H';
+
+    DetectionResult resolve(String cpu, List<int> sizes, MemoryType type,
+            [int speed = 3200]) =>
+        detector.resolve(HardwareReport(cpuName: cpu, ramModules: [
+          for (final gb in sizes)
+            RamModule(sizeGb: gb, speedMts: speed, type: type),
+        ]));
+
+    test('every common layout maps to a catalog kit of the same type', () {
+      const layouts = [
+        [4],
+        [4, 4],
+        [8],
+        [8, 4],
+        [8, 8],
+        [16],
+        [16, 8],
+        [16, 16],
+        [8, 8, 8, 8],
+        [32, 32],
+      ];
+      for (final (cpu, ff) in [
+        (desktop, RamFormFactor.dimm),
+        (laptop, RamFormFactor.sodimm),
+      ]) {
+        for (final type in [MemoryType.ddr4, MemoryType.ddr5]) {
+          for (final sizes in layouts) {
+            // There is no 4 GB DDR5 stick.
+            if (type == MemoryType.ddr5 && sizes.join() == '4') continue;
+            final ram = resolve(cpu, sizes, type).build.ram;
+            final why = '$sizes ${type.name} ${ff.name}';
+            expect(ram, isNotNull, reason: why);
+            expect(catalog.byId(ram!.id), same(ram), reason: why);
+            expect(ram.type, type, reason: why);
+            expect(ram.formFactor, ff, reason: why);
+          }
+        }
+      }
+    });
+
+    test('capacity and module count are kept when the kit exists', () {
+      for (final sizes in [
+        [4],
+        [4, 4],
+        [8],
+        [8, 8],
+        [16],
+        [16, 16],
+      ]) {
+        final ram = resolve(desktop, sizes, MemoryType.ddr4).build.ram!;
+        expect(ram.moduleCount, sizes.length, reason: '$sizes');
+        expect(ram.totalGb, sizes.fold<int>(0, (a, b) => a + b),
+            reason: '$sizes');
+      }
+    });
+
+    test('mixed sizes keep the total capacity close, never higher', () {
+      expect(resolve(desktop, [8, 4], MemoryType.ddr4).build.ram!.totalGb, 8);
+    });
+
+    test('a rounded amount is always told to the user', () {
+      for (final (sizes, type, gb) in [
+        ([12, 12], MemoryType.ddr5, 24),
+        ([24, 24], MemoryType.ddr5, 48),
+        ([16, 16], MemoryType.ddr4, 32),
+      ]) {
+        final res = resolve(desktop, sizes, type);
+        expect(res.build.ram!.totalGb, gb, reason: '$sizes');
+        expect(res.ramNote, isNull, reason: '$sizes');
+      }
+      final mixed = resolve(desktop, [8, 4], MemoryType.ddr4);
+      expect(mixed.ramNote, allOf(contains('12 GB'), contains('8 GB')));
+      final huge = resolve(desktop, [64, 64], MemoryType.ddr4);
+      expect(huge.build.ram!.totalGb, 64);
+      expect(huge.ramNote, contains('128 GB'));
+    });
+
+    test('a capacity with no close kit is reported, not invented', () {
+      for (final sizes in [
+        [2],
+        [1 << 19, 1 << 19],
+      ]) {
+        final res = resolve(desktop, sizes, MemoryType.ddr4);
+        expect(res.build.ram, isNull, reason: '$sizes');
+        expect(res.unmatched.join(' '), contains('RAM'), reason: '$sizes');
+      }
+    });
+  });
+
+  group('HardwareReport.decode with hostile numbers', () {
+    String raw(String json) =>
+        base64Url.encode(utf8.encode(json)).replaceAll('=', '');
+
+    for (final value in [
+      '1e999',
+      '-1e999',
+      '1e300',
+      '-5',
+      '-5.5',
+      '99999999999999999999',
+      '"8"',
+      'null',
+    ]) {
+      test(value, () {
+        final r = HardwareReport.decode(raw('{"v":1,"cores":$value,'
+            '"threads":$value,"ram":[{"gb":$value,"mts":$value,"type":$value},'
+            '{"gb":8,"mts":$value,"type":$value}]}'));
+        expect(r, isNotNull);
+        expect(r!.cores, isNull);
+        expect(r.threads, isNull);
+        expect(r.ramModules.single.sizeGb, 8);
+        expect(r.ramModules.single.speedMts, 0);
+        expect(r.ramModules.single.type, isNull);
+      });
+    }
+
+    test('a code without a single part is rejected', () {
+      expect(HardwareReport.decode(raw('{"v":1,"threads":1e999}')), isNull);
+    });
+
+    test('NaN is not valid JSON and is rejected', () {
+      expect(HardwareReport.decode(raw('{"v":1,"cores":NaN}')), isNull);
+    });
+
+    test('very long codes are rejected', () {
+      final big = raw('{"v":1,"x":"${'a' * 16 * 1024}"}');
+      expect(HardwareReport.decode(big), isNull);
+    });
+  });
 }

@@ -1,6 +1,8 @@
 import 'dart:convert';
 
+import 'package:perf_engine/src/data/part_catalog.dart';
 import 'package:perf_engine/src/detect/hardware_matcher.dart';
+import 'package:perf_engine/src/detect/spec_text_parser.dart';
 import 'package:perf_engine/src/models/parts.dart';
 import 'package:perf_engine/src/models/pc_build.dart';
 
@@ -51,7 +53,7 @@ class HardwareReport {
       final normalized = base64Url.normalize(encoded.trim());
       final json = jsonDecode(utf8.decode(base64Url.decode(normalized)));
       if (json is! Map<String, dynamic> || json['v'] != 1) return null;
-      return HardwareReport(
+      final report = HardwareReport(
         cpuName: _str(json['cpu']),
         cores: _int(json['cores']),
         threads: _int(json['threads']),
@@ -71,6 +73,12 @@ class HardwareReport {
         boardName: _str(json['board']),
         source: 'windows-helper',
       );
+      // A code that names no part at all says nothing.
+      final isEmpty = report.cpuName == null &&
+          report.gpuNames.isEmpty &&
+          report.ramModules.isEmpty &&
+          report.boardName == null;
+      return isEmpty ? null : report;
     } on FormatException {
       return null;
     } on TypeError {
@@ -86,8 +94,9 @@ class HardwareReport {
     return s.isEmpty || s.length > 200 ? null : s;
   }
 
+  /// Whole, finite, small and non-negative numbers only; null otherwise.
   static int? _int(Object? v) =>
-      v is int && v >= 0 && v < 1 << 20 ? v : (v is double ? v.round() : null);
+      v is num && v >= 0 && v < 1 << 20 ? v.round() : null;
 
   /// SMBIOS type 17 memory type codes.
   static MemoryType? _smbiosMemoryType(int? code) => switch (code) {
@@ -105,6 +114,7 @@ class DetectionResult {
     required this.build,
     required this.cpuCandidates,
     required this.unmatched,
+    this.ramNote,
   });
 
   final HardwareReport report;
@@ -117,7 +127,13 @@ class DetectionResult {
 
   /// Raw names that were detected but are not in the catalog yet.
   final List<String> unmatched;
+
+  /// Set when the listed kit holds a different amount than the computer.
+  final String? ramNote;
 }
+
+/// More than this is a broken code, not a home computer.
+const int _maxHomeRamGb = 512;
 
 class HardwareDetector {
   const HardwareDetector(this.matcher);
@@ -151,8 +167,22 @@ class HardwareDetector {
         boardName == null ? null : matcher.matchMotherboard(boardName);
     if (board != null) build = build.withPart(board);
 
-    final ram = _ramFrom(r, cpu);
-    if (ram != null) build = build.withPart(ram);
+    String? ramNote;
+    final mods = r.ramModules.where((m) => m.sizeGb > 0).toList();
+    if (mods.isNotEmpty) {
+      final type = _ramType(mods, cpu);
+      final ram = _ramFrom(mods, type, cpu);
+      final total = mods.fold<int>(0, (a, m) => a + m.sizeGb);
+      if (ram != null) {
+        build = build.withPart(ram);
+        if (ram.totalGb != total) {
+          ramNote = '$total GB RAM algılandı; hesap listedeki en yakın miktar '
+              'olan ${ram.totalGb} GB ile yapılır.';
+        }
+      } else {
+        unmatched.add('$total GB ${type.name.toUpperCase()} RAM');
+      }
+    }
 
     return DetectionResult(
       report: r,
@@ -161,40 +191,63 @@ class HardwareDetector {
           ? matcher.cpuCandidatesForThreads(r.threads!)
           : const [],
       unmatched: List.unmodifiable(unmatched),
+      ramNote: ramNote,
     );
   }
 
-  /// Builds a synthetic RAM part describing the installed modules.
-  static Ram? _ramFrom(HardwareReport r, Cpu? cpu) {
-    final mods = r.ramModules.where((m) => m.sizeGb > 0).toList();
-    if (mods.isEmpty) return null;
-    final type = mods.first.type ??
-        (cpu != null && cpu.memoryTypes.length == 1
-            ? cpu.memoryTypes.first
-            : MemoryType.ddr5);
+  static MemoryType _ramType(List<RamModule> mods, Cpu? cpu) =>
+      mods.first.type ??
+      (cpu != null && cpu.memoryTypes.length == 1
+          ? cpu.memoryTypes.first
+          : MemoryType.ddr5);
+
+  /// The catalog kit closest to the installed modules, so a saved system can
+  /// be restored by id. Null when no kit of that kind has a similar capacity.
+  Ram? _ramFrom(List<RamModule> mods, MemoryType type, Cpu? cpu) {
+    final catalog = matcher.catalog;
+    // A soldered (laptop) processor means laptop memory.
+    final formFactor = cpu != null && isSolderedCpu(cpu)
+        ? RamFormFactor.sodimm
+        : RamFormFactor.dimm;
+    final total = mods.fold<int>(0, (a, m) => a + m.sizeGb);
+    final capacity = _closestCapacity(catalog, type, formFactor, total);
+    if (capacity == null) return null;
     final speed = mods.map((m) => m.speedMts).reduce((a, b) => a < b ? a : b);
-    final size = mods.first.sizeGb;
-    final label = '${r.totalRamGb}GB (${mods.length}x$size) '
-        '${type.name.toUpperCase()}${speed > 0 ? '-$speed' : ''}';
-    return Ram(
-      id: 'detected-ram',
-      brand: 'Algılanan',
-      model: label,
-      type: type,
-      speedMts: speed > 0
-          ? speed
-          : switch (type) {
-              MemoryType.ddr5 => 4800,
-              MemoryType.ddr4 => 2666,
-              MemoryType.ddr3 => 1600,
-            },
+    return nearestGenericRam(
+      catalog,
+      type,
+      capacity,
+      speed > 0 ? speed : null,
+      formFactor: formFactor,
       moduleCount: mods.length,
-      moduleSizeGb: size,
-      casLatency: 0,
-      // A soldered (laptop) processor means laptop memory.
-      formFactor: cpu != null && isSolderedCpu(cpu)
-          ? RamFormFactor.sodimm
-          : RamFormFactor.dimm,
     );
+  }
+
+  /// Nearest kit size within a factor of 1.5; a tie takes the smaller one so
+  /// the computer is never described as better than it is. More memory than
+  /// the largest kit counts as that kit.
+  static int? _closestCapacity(
+    PartCatalog catalog,
+    MemoryType type,
+    RamFormFactor formFactor,
+    int total,
+  ) {
+    int? best;
+    for (final r in catalog.rams) {
+      if (r.type != type || r.formFactor != formFactor) continue;
+      final gap = (r.totalGb - total).abs();
+      final bestGap = best == null ? null : (best - total).abs();
+      if (bestGap == null ||
+          gap < bestGap ||
+          (gap == bestGap && r.totalGb < best!)) {
+        best = r.totalGb;
+      }
+    }
+    if (best == null || best * 2 > total * 3) return null;
+    final isLargest = !catalog.rams.any(
+      (r) => r.type == type && r.formFactor == formFactor && r.totalGb > best!,
+    );
+    final isTooFar = total * 2 > best * 3;
+    return isTooFar && !(isLargest && total <= _maxHomeRamGb) ? null : best;
   }
 }

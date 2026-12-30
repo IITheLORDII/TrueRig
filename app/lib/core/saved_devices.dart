@@ -26,10 +26,27 @@ class SavedDevice {
 
   Map<String, dynamic> toJson() => {'n': name, 'd': data};
 
-  factory SavedDevice.fromJson(Map<String, dynamic> j) => SavedDevice(
-    name: j['n'] as String?,
-    data: [for (final e in (j['d'] as List? ?? const [])) e.toString()],
-  );
+  /// Reads one stored entry. A damaged one becomes an empty slot, so the
+  /// positions of the others (and the active index) stay right.
+  factory SavedDevice.fromJson(DeviceKind kind, Object? json) {
+    if (json is! Map<String, dynamic>) return const SavedDevice();
+    final name = json['n'];
+    final raw = json['d'];
+    final data = raw is List ? [for (final e in raw) '$e'] : const <String>[];
+    return SavedDevice(
+      name: name is String ? name : null,
+      data: data.length < kind._fieldCount ? const [] : data,
+    );
+  }
+}
+
+extension on DeviceKind {
+  /// Fields every filled [SavedDevice.data] of this kind has at least.
+  int get _fieldCount => switch (this) {
+    DeviceKind.pc => 2,
+    DeviceKind.phone => 3,
+    DeviceKind.watch => 1,
+  };
 }
 
 /// All saved devices per kind and which one is active.
@@ -57,18 +74,23 @@ class SavedDevices {
       },
   });
 
+  /// Throws a [FormatException] only when [raw] is not JSON; anything
+  /// unexpected inside is skipped.
   static SavedDevices decode(String raw) {
-    final j = jsonDecode(raw) as Map<String, dynamic>;
+    final j = jsonDecode(raw);
+    if (j is! Map<String, dynamic>) return const SavedDevices();
     final lists = <DeviceKind, List<SavedDevice>>{};
     final active = <DeviceKind, int>{};
     for (final k in DeviceKind.values) {
       final e = j[k.name];
       if (e is! Map<String, dynamic>) continue;
+      final list = e['l'];
+      if (list is! List || list.isEmpty) continue;
       lists[k] = List.unmodifiable([
-        for (final d in (e['l'] as List? ?? const []))
-          SavedDevice.fromJson(d as Map<String, dynamic>),
+        for (final d in list) SavedDevice.fromJson(k, d),
       ]);
-      active[k] = (e['a'] as num?)?.toInt() ?? 0;
+      final index = e['a'];
+      active[k] = index is int ? index.clamp(0, list.length - 1) : 0;
     }
     return SavedDevices(lists: lists, active: active);
   }
@@ -107,8 +129,13 @@ class SavedDevicesController extends Notifier<SavedDevices> {
     // First run / older install: adopt whatever is configured now.
     for (final k in DeviceKind.values) {
       final live = _snapshot(k);
-      if (s.of(k).isEmpty && live.isNotEmpty) {
+      if (live.isEmpty) continue;
+      final list = s.of(k);
+      final active = s.activeIndex(k);
+      if (list.isEmpty) {
         s = s.withList(k, [SavedDevice(data: live)], index: 0);
+      } else if (list[active].isEmpty) {
+        s = s.withList(k, [...list]..[active] = SavedDevice(data: live));
       }
     }
     return s;
@@ -122,11 +149,20 @@ class SavedDevicesController extends Notifier<SavedDevices> {
     return d.name ?? _derivedName(k, d) ?? '${k.label} ${index + 1}';
   }
 
-  /// Saves the current one and starts an empty device of [k].
+  /// Saves the current one and starts an empty device of [k], in a slot
+  /// that is still empty if there is one.
   void addNew(DeviceKind k) {
     _sync(k);
-    final list = [...state.of(k), const SavedDevice()];
-    _commit(state.withList(k, list, index: list.length - 1));
+    final list = state.of(k);
+    final free = list.indexWhere((d) => d.isEmpty && d.name == null);
+    _commit(
+      free >= 0
+          ? state.withList(k, list, index: free)
+          : state.withList(k, [
+              ...list,
+              const SavedDevice(),
+            ], index: list.length),
+    );
     _load(k, const SavedDevice());
   }
 

@@ -80,7 +80,9 @@ class AboutPage extends StatelessWidget {
           ),
           const SizedBox(height: Space.xl),
           Text(
-            kEstimateDisclaimer,
+            '$kEstimateDisclaimer Marka ve ürün adları sahiplerine aittir ve '
+            'yalnızca ürünü tanımlamak için kullanılır; $kAppName bu '
+            'şirketlerle bağlantılı değildir.',
             textAlign: TextAlign.center,
             style: theme.textTheme.bodySmall?.copyWith(color: muted),
           ),

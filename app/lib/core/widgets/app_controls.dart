@@ -14,6 +14,7 @@ class AppSegmented<T extends Object> extends StatelessWidget {
     required this.selected,
     required this.labelOf,
     required this.onChanged,
+    this.fitLabels = false,
   });
 
   final List<T> values;
@@ -21,29 +22,39 @@ class AppSegmented<T extends Object> extends StatelessWidget {
   final String Function(T value) labelOf;
   final ValueChanged<T> onChanged;
 
+  /// Segments as wide as their labels need instead of all equal; for a
+  /// long label next to short ones.
+  final bool fitLabels;
+
+  /// With [fitLabels] a longer label wraps here, leaving the short ones
+  /// enough room on small phones.
+  static const double _maxLabelWidth = 80;
+
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final maxLabel = MediaQuery.textScalerOf(context).scale(_maxLabelWidth);
     return SizedBox(
       width: double.infinity,
       child: CupertinoSlidingSegmentedControl<T>(
         groupValue: selected,
+        proportionalWidth: fitLabels,
         thumbColor: scheme.primary,
         backgroundColor: scheme.surfaceContainerHigh,
         children: {
           for (final v in values)
             v: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4),
-              // 48 px tall tap target; wraps to two lines instead of
-              // shrinking large text.
+              padding: EdgeInsets.symmetric(horizontal: fitLabels ? 0 : 4),
+              // 48 px tall tap target; long labels wrap, never cut.
               child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: kMinTap),
+                constraints: BoxConstraints(
+                  minHeight: kMinTap,
+                  maxWidth: fitLabels ? maxLabel : double.infinity,
+                ),
                 child: Center(
                   child: Text(
                     labelOf(v),
-                    maxLines: 2,
                     textAlign: TextAlign.center,
-                    overflow: TextOverflow.ellipsis,
                     style: Theme.of(context).textTheme.labelMedium?.copyWith(
                       fontWeight: FontWeight.w600,
                       color: v == selected

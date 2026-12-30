@@ -186,18 +186,10 @@ void main() {
   });
 
   group('verdicts', () {
-    test('fps, ai speed and score share one scale', () {
+    test('fps has one scale', () {
       expect(fpsTone(75), Tone.good);
       expect(fpsTone(45), Tone.warn);
       expect(fpsTone(20), Tone.bad);
-      expect(tpsTone(40), Tone.good);
-      expect(tpsTone(12), Tone.warn);
-      expect(tpsTone(5), Tone.bad);
-      expect(bottleneckTone(5), Tone.good);
-      expect(bottleneckTone(25), Tone.bad);
-      expect(scoreWord(70), 'Güçlü');
-      expect(scoreWord(50), 'Orta');
-      expect(scoreWord(10), 'Zayıf');
     });
   });
 }

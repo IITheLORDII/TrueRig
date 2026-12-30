@@ -94,11 +94,4 @@ void main() {
     expect(gradeForWatchBattery(1), Grade.ok);
     expect(gradeForWatchBattery(0.75), Grade.weak);
   });
-
-  test('the overall grade follows the plain verdict colour', () {
-    expect(gradeForTone(Tone.good), Grade.great);
-    expect(gradeForTone(Tone.brand), Grade.ok);
-    expect(gradeForTone(Tone.warn), Grade.ok);
-    expect(gradeForTone(Tone.bad), Grade.weak);
-  });
 }

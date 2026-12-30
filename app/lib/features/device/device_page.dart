@@ -24,31 +24,13 @@ extension DeviceSectionLabel on DeviceKind {
 }
 
 /// "Cihazlarım" tab: Bilgisayarım / Telefonum / Saatim, each edited in
-/// place. The chosen section is also the device "Karne" shows.
-class DevicesPage extends ConsumerStatefulWidget {
-  const DevicesPage({super.key, this.initialKind});
-
-  /// From `/devices?kind=phone` (deep links, home tiles).
-  final DeviceKind? initialKind;
+/// place. The chosen section is also the device "Karne" shows; links like
+/// `/devices?kind=phone` choose it (see the router).
+class DevicesPage extends ConsumerWidget {
+  const DevicesPage({super.key});
 
   @override
-  ConsumerState<DevicesPage> createState() => _DevicesPageState();
-}
-
-class _DevicesPageState extends ConsumerState<DevicesPage> {
-  @override
-  void initState() {
-    super.initState();
-    final k = widget.initialKind;
-    if (k != null) {
-      WidgetsBinding.instance.addPostFrameCallback(
-        (_) => ref.read(activeDeviceProvider.notifier).set(k),
-      );
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final kind = ref.watch(activeDeviceProvider);
     return Scaffold(
       appBar: AppBar(

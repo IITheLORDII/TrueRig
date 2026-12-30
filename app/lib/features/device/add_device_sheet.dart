@@ -56,9 +56,7 @@ Future<void> showAddDeviceSheet(
           'Bu telefon: ${self.phone.displayName}',
           'Şu an kullandığın telefon; tek dokunuşla eklenir.',
           (c, r) {
-            r
-                .read(phoneSelectionProvider.notifier)
-                .select(self.phone, socId: self.socId);
+            useSelfPhone(r, self);
             c.go('/analysis');
           },
         ),

@@ -4,6 +4,7 @@ import 'package:perf_engine/src/app_perf/app_estimator.dart';
 import 'package:perf_engine/src/data/part_catalog.dart';
 import 'package:perf_engine/src/data/prebuilt_catalog.dart';
 import 'package:perf_engine/src/data/workload_catalog.dart';
+import 'package:perf_engine/src/detect/spec_text_parser.dart';
 import 'package:perf_engine/src/fps/fps_estimator.dart';
 import 'package:perf_engine/src/fps/game_profile.dart';
 import 'package:perf_engine/src/llm/llm_estimator.dart';
@@ -373,7 +374,9 @@ class PurchaseAdvisor {
     }
     if (uses.contains(Usage.ai)) {
       parts.add(
-        'yapay zekâ modelleri saniyede ~${aiTokensPerSec(b).round()} kelime',
+        aiTokensPerSec(b) >= 20
+            ? 'bilgisayarda çalışan yapay zekâ akıcı çalışır'
+            : 'bilgisayarda çalışan yapay zekâ rahat kullanılır',
       );
     }
     if (parts.isEmpty) parts.add('ofis, internet ve dersler için yeterli');
@@ -497,10 +500,8 @@ class PurchaseAdvisor {
           ? MemoryType.ddr5
           : MemoryType.ddr4;
       final speed = type == MemoryType.ddr5 ? 6000 : 3200;
-      final kit = catalog.byId(
-        'ram-${type.name}-$speed-2x${ramGb ~/ 2}',
-      );
-      return kit is Ram ? kit : null;
+      // Dual channel when such a kit exists (DDR5 has no 2x4: one 8 GB stick).
+      return nearestGenericRam(catalog, type, ramGb, speed);
     }
 
     for (final e in _apus.entries) {

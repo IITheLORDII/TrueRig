@@ -10,6 +10,8 @@ import 'package:darbogaz/core/providers.dart';
 import 'package:darbogaz/core/theme/app_theme.dart';
 import 'package:darbogaz/core/theme/tokens.dart';
 import 'package:darbogaz/core/widgets/cards.dart';
+import 'package:darbogaz/core/widgets/common.dart';
+import 'package:darbogaz/features/analysis/pc_missing.dart';
 import 'package:darbogaz/features/device/add_device_sheet.dart';
 import 'package:darbogaz/features/home/device_grade.dart';
 
@@ -76,7 +78,7 @@ class HomeHeroCard extends ConsumerWidget {
                   icon: Icons.verified_rounded,
                   label: 'Cihazım iyi mi?',
                   hint: _gradeHint(ref),
-                  color: p.good,
+                  color: _gradeColor(context, ref),
                   onTap: () => openMyReport(context, ref),
                 ),
                 const SizedBox(height: Space.m),
@@ -111,12 +113,27 @@ class HomeHeroCard extends ConsumerWidget {
     );
   }
 
-  /// "PC · Çok iyi" for the device the button talks about.
+  /// "PC · Çok iyi" for the device the button talks about, or what is
+  /// still missing.
   static String _gradeHint(WidgetRef ref) {
     final kind = deviceToShow(ref, watch: true);
-    if (kind == null) return 'Cihazını ekle, notunu gör';
-    final grade = deviceGrade(ref, kind);
-    return grade == null ? 'Notunu gör' : '${kind.label} · ${grade.word}';
+    if (kind == null) {
+      final missing = missingCorePart(ref.watch(buildProvider));
+      return missing == null
+          ? 'Cihazını ekle, notunu gör'
+          : chooseAlso(missing);
+    }
+    final grade = ref.watch(overallGradeProvider(kind));
+    // Only a PC whose parts do not fit has no grade.
+    return '${kind.label} · ${grade?.word ?? 'Parçalar uymuyor'}';
+  }
+
+  /// The badge follows the grade: no green tick over a bad result.
+  static Color _gradeColor(BuildContext context, WidgetRef ref) {
+    final kind = deviceToShow(ref, watch: true);
+    if (kind == null) return context.palette.good;
+    final grade = ref.watch(overallGradeProvider(kind));
+    return toneColor(context, grade?.tone ?? Tone.bad);
   }
 
   static String _buildHint(PcBuild build) {
@@ -172,10 +189,11 @@ class _Heading extends StatelessWidget {
 }
 
 /// "Cihazım iyi mi?": opens the Sonuçlar page of the device shown there,
-/// or of the first one that is set up; with no device yet, asks how to add
-/// one.
+/// or of the first one that is set up. A half-chosen PC goes there too, to
+/// be told what is missing; with no device yet, asks how to add one.
 void openMyReport(BuildContext context, WidgetRef ref) {
-  final kind = deviceToShow(ref);
+  final halfPc = missingCorePart(ref.read(buildProvider)) != null;
+  final kind = deviceToShow(ref) ?? (halfPc ? DeviceKind.pc : null);
   if (kind == null) {
     showAddDeviceSheet(context, ref, DeviceKind.pc);
     return;

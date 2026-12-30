@@ -242,25 +242,27 @@ class PickerTile extends StatelessWidget {
   }
 }
 
+/// What to do when a model is not in the catalog yet.
+const kNotListedAdvice =
+    'Adı en yakın modeli seçebilirsin; sonuçlar o modele göre tahmin olur.';
+
 /// List body of a picker: empty state when nothing matches.
 class PickerList extends StatelessWidget {
   const PickerList({
     super.key,
     required this.itemCount,
     required this.itemBuilder,
-    this.emptyMessage = 'Sonuç bulunamadı. Başka bir ad ya da kısaltma dene.',
   });
 
   final int itemCount;
   final IndexedWidgetBuilder itemBuilder;
-  final String emptyMessage;
 
   @override
   Widget build(BuildContext context) {
     if (itemCount == 0) {
-      return StatView.empty(
+      return const StatView.empty(
         icon: Icons.search_off_rounded,
-        message: emptyMessage,
+        message: 'Bu model henüz listede yok. $kNotListedAdvice',
       );
     }
     return ListView.separated(

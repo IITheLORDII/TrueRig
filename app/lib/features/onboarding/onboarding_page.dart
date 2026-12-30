@@ -95,7 +95,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
                     icon: Icons.verified_rounded,
                     title: 'TrueRig ne yapar?',
                     lines: [
-                      'Cihazınızın oyun ve programlardaki performansını '
+                      'Cihazının oyun ve programlardaki performansını '
                           'açık ve anlaşılır biçimde değerlendirir.',
                       'Parçaların uyumunu denetler, sistemi yavaşlatan '
                           'parçayı belirler.',

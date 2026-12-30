@@ -8,8 +8,7 @@ import 'package:darbogaz/core/widgets/common.dart';
 const double kFpsSmooth = 60;
 const double kFpsPlayable = 30;
 
-/// Local AI: 30+ words/s feels instant, 10–30 is fine, below 10 is slow.
-const double kTpsFast = 30;
+/// Local AI: from 10 tokens/s on, answers are comfortable to read.
 const double kTpsUsable = 10;
 
 Tone fpsTone(double fps) => fps >= kFpsSmooth
@@ -23,35 +22,3 @@ String fpsWord(double fps) => fps >= kFpsSmooth
     : fps >= kFpsPlayable
     ? 'oynanır'
     : 'takılır';
-
-Tone tpsTone(double tps) => tps >= kTpsFast
-    ? Tone.good
-    : tps >= kTpsUsable
-    ? Tone.warn
-    : Tone.bad;
-
-String tpsWord(double tps) => tps >= kTpsFast
-    ? 'hızlı'
-    : tps >= kTpsUsable
-    ? 'kullanılır'
-    : 'yavaş';
-
-/// Bottleneck percent: under 10 fine, 10–20 noticeable, 20+ strong.
-Tone bottleneckTone(double percent) => percent < 10
-    ? Tone.good
-    : percent < 20
-    ? Tone.warn
-    : Tone.bad;
-
-/// 0–100 device score (phones / watches): 60+ strong, 40–60 mid, else weak.
-Tone scoreTone(double score) => score >= 60
-    ? Tone.good
-    : score >= 40
-    ? Tone.warn
-    : Tone.bad;
-
-String scoreWord(double score) => score >= 60
-    ? 'Güçlü'
-    : score >= 40
-    ? 'Orta'
-    : 'Zayıf';

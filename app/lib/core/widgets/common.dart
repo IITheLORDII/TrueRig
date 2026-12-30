@@ -275,8 +275,9 @@ class AccuracyNote extends StatelessWidget {
 }
 
 const String kEstimateDisclaimer =
-    'Değerler bağımsız testlerle kalibre edilmiş tahminlerdir; sürücü, '
-    'oyun yaması, sahne ve sistem ayarlarına göre farklılık gösterebilir.';
+    'Bu değerler ölçüm değil, hesapla bulunan yaklaşık tahminlerdir. '
+    'Sürücü, oyun güncellemesi ve ayarlara göre gerçek sonuç farklı '
+    'olabilir.';
 
 /// Secondary action on the left, primary on the right; stacks vertically
 /// (primary first) when the row does not fit (narrow screens, large text).

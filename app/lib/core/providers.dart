@@ -4,8 +4,7 @@ import 'package:perf_engine/perf_engine.dart';
 
 import 'package:darbogaz/core/devices.dart';
 
-/// Read-only part catalog. Will be backed by Supabase sync later; the seed
-/// catalog keeps the app fully usable offline.
+/// Read-only part catalog, bundled with the app (works offline).
 final catalogProvider = Provider<PartCatalog>((ref) => PartCatalog.seed());
 
 /// The build the user is assembling.
@@ -90,17 +89,43 @@ final themeModeProvider = NotifierProvider<ThemeModeController, ThemeMode>(
   ThemeModeController.new,
 );
 
+const _themeKey = 'theme.mode';
+
 class ThemeModeController extends Notifier<ThemeMode> {
   @override
-  ThemeMode build() => ThemeMode.dark;
+  ThemeMode build() {
+    final saved = ref.read(prefsProvider)?.getString(_themeKey);
+    return ThemeMode.values.firstWhere(
+      (m) => m.name == saved,
+      orElse: () => ThemeMode.dark,
+    );
+  }
 
-  void set(ThemeMode mode) => state = mode;
+  void set(ThemeMode mode) {
+    state = mode;
+    ref.read(prefsProvider)?.setString(_themeKey, mode.name);
+  }
 }
 
 final compatibilityProvider = Provider<CompatibilityReport>((ref) {
   final build = ref.watch(buildProvider);
   return const CompatibilityChecker().check(build);
 });
+
+/// Errors about a part that is simply not chosen yet (e.g. a CPU without
+/// graphics before the graphics card is picked): not an incompatibility.
+const _incompleteBuild = {'no_display_output'};
+
+/// The findings that mean "these parts do not work together".
+List<CompatibilityIssue> partConflicts(CompatibilityReport report) => [
+  for (final i in report.bySeverity(IssueSeverity.error))
+    if (!_incompleteBuild.contains(i.code)) i,
+];
+
+/// Conflicts of the user's own PC: every screen counts and lists these.
+final partConflictsProvider = Provider<List<CompatibilityIssue>>(
+  (ref) => partConflicts(ref.watch(compatibilityProvider)),
+);
 
 /// Current FPS estimate, or null until both CPU and GPU are chosen.
 final fpsEstimateProvider = Provider<FpsEstimate?>((ref) {
@@ -198,8 +223,16 @@ class PrebuiltController extends Notifier<PrebuiltSelection?> {
     ref.read(prefsProvider)?.remove(_prebuiltKey);
   }
 
-  /// A part was changed by hand: keep laptop mode, flag the name.
+  /// Removes the ready-made system together with all its parts.
+  void clearWithParts() {
+    clear();
+    ref.read(buildProvider.notifier).reset();
+  }
+
+  /// A part was changed by hand: keep laptop mode, flag the name. With no
+  /// part left there is no system to name any more.
   void markEdited() {
+    if (ref.read(buildProvider).parts.isEmpty) return clear();
     final s = state;
     if (s == null || s.label.endsWith(_editedSuffix)) return;
     final edited = PrebuiltSelection(

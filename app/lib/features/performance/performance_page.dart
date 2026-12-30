@@ -96,6 +96,7 @@ class _KarneDetailsPageState extends ConsumerState<KarneDetailsPage> {
                     key: ValueKey(kind),
                     values: sections,
                     selected: current,
+                    fitLabels: true,
                     labelOf: (s) => s.label,
                     onChanged: (s) => setState(() => _section[kind] = s),
                   ),

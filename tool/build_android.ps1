@@ -1,5 +1,6 @@
 <#
-  Builds the Android APK on this Windows machine.
+  Builds the Android app on this Windows machine: a debug APK, or with
+  -Release the signed App Bundle (.aab) Google Play asks for.
 
   Why the workarounds: the project path contains an apostrophe and Turkish
   characters (e.g. "USER'S PC", "Darbogazhesaplayıcı") and the user profile path
@@ -15,6 +16,17 @@ param([switch]$Release)
 $ErrorActionPreference = 'Stop'
 $project = Split-Path -Parent $PSScriptRoot
 $drive = 'X:'
+
+if ($Release) {
+  # Without a complete key.properties Gradle falls back to the debug key.
+  $keyFile = "$project\app\android\key.properties"
+  $key = if (Test-Path $keyFile) { Get-Content -Raw $keyFile } else { '' }
+  foreach ($field in 'storeFile', 'storePassword', 'keyAlias', 'keyPassword') {
+    if ($key -notmatch "(?m)^\s*$field\s*=\s*\S") {
+      throw "app\android\key.properties: $field is missing. See README."
+    }
+  }
+}
 
 if (-not (Test-Path "$drive\app\pubspec.yaml")) {
   subst $drive $project
@@ -33,7 +45,8 @@ if (-not (Get-Command flutter -ErrorAction SilentlyContinue)) {
 Push-Location "$drive\app"
 try {
   if ($Release) {
-    flutter build apk --release --obfuscate --split-debug-info=build\debug-info
+    # Symbols decode obfuscated crash reports: keep them outside build\.
+    flutter build appbundle --release --obfuscate --split-debug-info=C:\src\truerig-symbols
   } else {
     flutter build apk --debug
   }

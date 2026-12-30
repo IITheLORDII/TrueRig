@@ -71,6 +71,58 @@ void main() {
     expect(ctl.labelOf(DeviceKind.pc, 1), 'İş laptopu');
   });
 
+  test('an empty slot is reused instead of piling up', () async {
+    final c = await container({
+      'phone.selection': ['iphone-15', 'a16', '6'],
+    });
+    final ctl = c.read(savedDevicesProvider.notifier)
+      ..addNew(DeviceKind.phone)
+      ..addNew(DeviceKind.phone)
+      ..switchTo(DeviceKind.phone, 0)
+      ..addNew(DeviceKind.phone);
+    final s = c.read(savedDevicesProvider);
+    expect(s.of(DeviceKind.phone), hasLength(2));
+    expect(s.activeIndex(DeviceKind.phone), 1);
+    expect(c.read(phoneSelectionProvider), isNull);
+    expect(ctl.labelOf(DeviceKind.phone, 0), 'Apple iPhone 15');
+  });
+
+  test('a damaged list never stops the app; good entries stay', () async {
+    for (final raw in [
+      'bozuk',
+      '[]',
+      '"x"',
+      'null',
+      '{"pc":{"l":5,"a":"x"}}',
+      '{"pc":{"l":{},"a":1e999}}',
+      '{"phone":[1,2]}',
+    ]) {
+      final c = await container({'devices.saved': raw});
+      expect(
+        c.read(savedDevicesProvider).of(DeviceKind.pc),
+        isEmpty,
+        reason: raw,
+      );
+    }
+    final c = await container({
+      'pc.build': ['r5-5600'],
+      'devices.saved':
+          '{"pc":{"a":2,"l":[7,{"n":3,"d":["yalnız ad"]},'
+          '{"n":"İyi","d":["","0","r5-5600"]}]},'
+          '"phone":{"a":0,"l":[{"d":["pixel-8"]}]},'
+          '"watch":{"a":-4,"l":[{"d":"x"}]}}',
+    });
+    final ctl = c.read(savedDevicesProvider.notifier);
+    expect(ctl.labelOf(DeviceKind.pc, 2), 'İyi');
+    for (final k in DeviceKind.values) {
+      for (var i = 0; i < c.read(savedDevicesProvider).of(k).length; i++) {
+        ctl.labelOf(k, i);
+        ctl.switchTo(k, i);
+      }
+    }
+    expect(c.read(buildProvider).cpu?.id, 'r5-5600');
+  });
+
   test('saved list survives encode / decode', () {
     const s = SavedDevices(
       lists: {

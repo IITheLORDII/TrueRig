@@ -46,7 +46,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
   );
 
   static const light = AppPalette(
-    good: Color(0xFF0B7A4B),
+    good: Color(0xFF096B41),
     warn: Color(0xFF8A5A00),
     bad: Color(0xFFC21F35),
     accentAlt: Color(0xFF5B2EE0),

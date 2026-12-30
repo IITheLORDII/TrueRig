@@ -21,7 +21,7 @@ class PageBackButton extends StatelessWidget {
   }
 }
 
-/// The bottom menu on pages opened over the tabs (pickers, cart, advisor…),
+/// The bottom menu on pages opened over the tabs (pickers, compare, advisor…),
 /// so the main sections are always one tap away. The tab the page was
 /// opened from stays highlighted.
 class InnerNavBar extends ConsumerWidget {

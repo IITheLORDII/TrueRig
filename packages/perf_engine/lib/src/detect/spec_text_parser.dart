@@ -99,14 +99,15 @@ class SpecTextParser {
 }
 
 /// Closest generic RAM kit: same type, module size (laptop SO-DIMM or
-/// desktop DIMM) and capacity (prefer dual channel), nearest speed
-/// (default: 1600 DDR3 / 3200 DDR4 / 4800 DDR5).
+/// desktop DIMM) and capacity, closest [moduleCount] (default: dual channel),
+/// nearest speed (default: 1600 DDR3 / 3200 DDR4 / 4800 DDR5).
 Ram? nearestGenericRam(
   PartCatalog catalog,
   MemoryType type,
   int totalGb,
   int? speed, {
   RamFormFactor formFactor = RamFormFactor.dimm,
+  int moduleCount = 2,
 }) {
   final target = speed ??
       switch (type) {
@@ -121,8 +122,10 @@ Ram? nearestGenericRam(
       .toList();
   if (kits.isEmpty) return null;
   kits.sort((a, b) {
-    final dual = (b.moduleCount == 2 ? 1 : 0) - (a.moduleCount == 2 ? 1 : 0);
-    if (dual != 0) return dual;
+    final sticks = (a.moduleCount - moduleCount)
+        .abs()
+        .compareTo((b.moduleCount - moduleCount).abs());
+    if (sticks != 0) return sticks;
     return (a.speedMts - target).abs().compareTo((b.speedMts - target).abs());
   });
   return kits.first;
