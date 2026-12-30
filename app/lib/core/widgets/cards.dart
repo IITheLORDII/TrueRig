@@ -316,6 +316,7 @@ class BigChoiceTile extends StatefulWidget {
     required this.onTap,
     this.hint,
     this.color,
+    this.filled = false,
     this.trailing,
   });
 
@@ -326,7 +327,13 @@ class BigChoiceTile extends StatefulWidget {
   /// state ("PC · Çok iyi", "2/4 ana parça seçili").
   final String? hint;
   final VoidCallback onTap;
+
+  /// Icon (and arrow) colour.
   final Color? color;
+
+  /// The one main button of the screen: solid brand colour. Its icon and
+  /// [trailing] sit on an opaque badge, so grade colours stay readable.
+  final bool filled;
 
   /// Replaces the arrow; only repeats what [hint] says, as it is not read
   /// by screen readers.
@@ -350,6 +357,9 @@ class _BigChoiceTileState extends State<BigChoiceTile> {
     final theme = Theme.of(context);
     final c = widget.color ?? theme.colorScheme.primary;
     final hint = widget.hint;
+    final scheme = theme.colorScheme;
+    final filled = widget.filled;
+    final ink = filled ? _onFill(scheme) : null;
     final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     return Semantics(
       button: true,
@@ -363,12 +373,11 @@ class _BigChoiceTileState extends State<BigChoiceTile> {
           clipBehavior: Clip.antiAlias,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(Radii.l),
-            side: BorderSide(color: c.withValues(alpha: 0.35)),
+            side: filled
+                ? BorderSide.none
+                : BorderSide(color: scheme.outlineVariant),
           ),
-          color: Color.alphaBlend(
-            c.withValues(alpha: 0.10),
-            theme.colorScheme.surfaceContainerHigh,
-          ),
+          color: filled ? scheme.primary : scheme.surfaceContainerHigh,
           child: InkWell(
             onTap: widget.onTap,
             onHighlightChanged: _press,
@@ -381,7 +390,7 @@ class _BigChoiceTileState extends State<BigChoiceTile> {
                 ),
                 child: Row(
                   children: [
-                    _IconBadge(icon: widget.icon, color: c),
+                    _IconBadge(icon: widget.icon, color: c, opaque: filled),
                     const SizedBox(width: Space.l),
                     Expanded(
                       child: Column(
@@ -391,6 +400,7 @@ class _BigChoiceTileState extends State<BigChoiceTile> {
                           Text(
                             widget.label,
                             style: theme.textTheme.titleMedium?.copyWith(
+                              color: ink,
                               fontWeight: FontWeight.w800,
                               height: 1.15,
                             ),
@@ -400,7 +410,8 @@ class _BigChoiceTileState extends State<BigChoiceTile> {
                             Text(
                               hint,
                               style: theme.textTheme.bodySmall?.copyWith(
-                                color: context.palette.muted,
+                                color: ink ?? context.palette.muted,
+                                fontWeight: filled ? FontWeight.w600 : null,
                               ),
                             ),
                           ],
@@ -408,20 +419,35 @@ class _BigChoiceTileState extends State<BigChoiceTile> {
                       ),
                     ),
                     const SizedBox(width: Space.s),
-                    widget.trailing ??
-                        Container(
-                          width: 32,
-                          height: 32,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: c.withValues(alpha: 0.14),
-                          ),
-                          child: Icon(
-                            Icons.arrow_forward_rounded,
-                            size: IconSizes.s,
-                            color: c,
-                          ),
+                    if (widget.trailing case final trailing?)
+                      filled
+                          ? DecoratedBox(
+                              decoration: ShapeDecoration(
+                                shape: const StadiumBorder(),
+                                color: _badge(scheme),
+                              ),
+                              child: Padding(
+                                padding: const EdgeInsets.all(Space.s),
+                                child: trailing,
+                              ),
+                            )
+                          : trailing
+                    else
+                      Container(
+                        width: 32,
+                        height: 32,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: filled
+                              ? _badge(scheme)
+                              : c.withValues(alpha: 0.14),
                         ),
+                        child: Icon(
+                          Icons.arrow_forward_rounded,
+                          size: IconSizes.s,
+                          color: c,
+                        ),
+                      ),
                   ],
                 ),
               ),
@@ -433,12 +459,24 @@ class _BigChoiceTileState extends State<BigChoiceTile> {
   }
 }
 
-/// Round, softly lit icon badge.
+/// Text on the solid brand fill: 12.3:1 dark, 5.7:1 light.
+Color _onFill(ColorScheme s) =>
+    s.brightness == Brightness.dark ? const Color(0xFF0B1020) : Colors.white;
+
+/// Opaque ground for grade colours on the fill (at least 5.9:1).
+Color _badge(ColorScheme s) => _onFill(s);
+
+/// Round icon badge: softly lit, or opaque on a filled button.
 class _IconBadge extends StatelessWidget {
-  const _IconBadge({required this.icon, required this.color});
+  const _IconBadge({
+    required this.icon,
+    required this.color,
+    this.opaque = false,
+  });
 
   final IconData icon;
   final Color color;
+  final bool opaque;
 
   @override
   Widget build(BuildContext context) => Container(
@@ -446,14 +484,17 @@ class _IconBadge extends StatelessWidget {
     height: kBigTileIcon,
     decoration: BoxDecoration(
       shape: BoxShape.circle,
-      gradient: LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: [color.withValues(alpha: 0.35), color.withValues(alpha: 0.12)],
-      ),
-      boxShadow: [
-        BoxShadow(color: color.withValues(alpha: 0.25), blurRadius: 12),
-      ],
+      color: opaque ? _badge(Theme.of(context).colorScheme) : null,
+      gradient: opaque
+          ? null
+          : LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                color.withValues(alpha: 0.35),
+                color.withValues(alpha: 0.12),
+              ],
+            ),
     ),
     child: Icon(icon, color: color, size: IconSizes.m),
   );

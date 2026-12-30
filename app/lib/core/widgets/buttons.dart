@@ -71,6 +71,7 @@ class SecondaryButton extends StatelessWidget {
     required this.onPressed,
     this.icon,
     this.expand = false,
+    this.outlined = false,
   });
 
   final String label;
@@ -78,12 +79,25 @@ class SecondaryButton extends StatelessWidget {
   final IconData? icon;
   final bool expand;
 
+  /// Bright outline instead of the grey fill, for a choice as good as the
+  /// main button next to it (the fill can look switched off there).
+  final bool outlined;
+
   @override
   Widget build(BuildContext context) {
-    final b = FilledButton.tonal(
-      onPressed: onPressed,
-      child: _Label(label: label, icon: icon),
-    );
+    final child = _Label(label: label, icon: icon);
+    final primary = Theme.of(context).colorScheme.primary;
+    final b = outlined
+        ? OutlinedButton(
+            style: OutlinedButton.styleFrom(
+              foregroundColor: primary,
+              side: BorderSide(color: primary, width: 1.5),
+              minimumSize: const Size(0, kButtonHeight),
+            ),
+            onPressed: onPressed,
+            child: child,
+          )
+        : FilledButton.tonal(onPressed: onPressed, child: child);
     return expand ? SizedBox(width: double.infinity, child: b) : b;
   }
 }

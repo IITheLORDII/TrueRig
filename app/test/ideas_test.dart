@@ -180,6 +180,23 @@ void main() {
     expect(find.text('Almadan önce bak. Hiçbir şey kaydedilmez.'), findsOne);
   });
 
+  for (final mode in ['dark', 'light']) {
+    testWidgets('home: one filled button, the rest share one icon colour '
+        '($mode)', (tester) async {
+      await pumpApp(
+        tester,
+        prefs: await prefsWith({'pc.build': _pc, 'theme.mode': mode}),
+      );
+      final tiles = tester
+          .widgetList<BigChoiceTile>(find.byType(BigChoiceTile))
+          .toList();
+      expect(tiles.where((t) => t.filled).single.label, 'Cihazım iyi mi?');
+      final rest = tiles.where((t) => !t.filled).map((t) => t.color).toSet();
+      final palette = mode == 'dark' ? AppPalette.dark : AppPalette.light;
+      expect(rest, {palette.accentAlt});
+    });
+  }
+
   testWidgets('the advice list can be copied', (tester) async {
     final copied = _clipboard(tester);
     await pumpApp(tester);

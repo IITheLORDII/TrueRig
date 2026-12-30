@@ -24,6 +24,10 @@ class _SeededBuild extends BuildController {
   }
 }
 
+/// The PC of [_SeededBuild]: smooth games, held back by its processor.
+const _smoothButHeld =
+    'Oyunlar akıcı; ekran kartın daha fazlasını da yapabilir';
+
 void main() {
   testWidgets('home is just the four big buttons', (tester) async {
     await pumpApp(tester);
@@ -79,7 +83,7 @@ void main() {
     expect(find.text('PC · Çok iyi'), findsOneWidget); // overall grade
     await tapText(tester, 'Cihazım iyi mi?');
     // Plain answer and grades first; numbers wait under the details.
-    expect(find.text('İşlemcin ekran kartını yavaşlatıyor'), findsOneWidget);
+    expect(find.text(_smoothButHeld), findsOneWidget);
     for (final t in [
       'Oyunlar',
       'Ödev ve programlar',
@@ -191,7 +195,7 @@ void main() {
       }),
     );
     await openTab(tester, 'Sonuçlar');
-    expect(find.text('İşlemcin ekran kartını yavaşlatıyor'), findsOneWidget);
+    expect(find.text(_smoothButHeld), findsOneWidget);
     await tap(tester, find.byIcon(Icons.unfold_more_rounded));
     await tapText(tester, 'Telefon: Google Pixel 8');
     expect(find.text('Üst segment telefon'), findsOneWidget);

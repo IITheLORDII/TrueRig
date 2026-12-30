@@ -79,6 +79,16 @@ PlainVerdict pcVerdict(SystemBottleneck general, {required Cpu cpu}) {
       tone: fps >= kFpsSmooth ? Tone.good : Tone.warn,
     );
   }
+  if (cpuLimited && fps >= kFpsSmooth) {
+    // Good news first: "Genel: Çok iyi" can stand right above this title.
+    return const PlainVerdict(
+      title: 'Oyunlar akıcı; ekran kartın daha fazlasını da yapabilir',
+      detail: 'İşlemcin ona yetişemiyor.',
+      tip: 'Daha güçlü bir işlemci bu farkı kapatır.',
+      upgrade: PartCategory.cpu,
+      tone: Tone.warn,
+    );
+  }
   if (cpuLimited) {
     final strong = pct >= 20;
     return PlainVerdict(
@@ -88,7 +98,7 @@ PlainVerdict pcVerdict(SystemBottleneck general, {required Cpu cpu}) {
       detail: '$gamesLine Ekran kartın gücünün bir kısmını kullanamıyor.',
       tip: 'Daha güçlü bir işlemci bu farkı kapatır.',
       upgrade: PartCategory.cpu,
-      tone: strong && fps < kFpsSmooth ? Tone.bad : Tone.warn,
+      tone: strong ? Tone.bad : Tone.warn,
     );
   }
   if (fps >= kFpsSmooth) {

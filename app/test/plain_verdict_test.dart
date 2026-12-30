@@ -33,12 +33,35 @@ void main() {
   group('pcVerdict', () {
     test('weak CPU with a top GPU names the CPU', () {
       final v = verdict('r5-3600', 'rtx-4090');
-      expect(v.title, contains('İşlemcin'));
+      expect('${v.title} ${v.detail}', contains('İşlemcin'));
       expect(v.tone, isNot(Tone.good));
       // Plain words only; the FPS numbers wait under "Ayrıntıları gör".
       expect(v.detail, isNot(contains('FPS')));
       expect(v.upgrade, PartCategory.cpu);
       expect(v.tip, contains('işlemci'));
+    });
+
+    test('CPU-limited: smooth games lead with the good news', () {
+      var smooth = 0;
+      var rough = 0;
+      for (final cpu in parts.cpus) {
+        if (cpu.gamingScore >= kTopCpuScore) continue;
+        for (final id in ['rtx-4090', 'rtx-4060', 'gtx-1650']) {
+          final v = verdict(cpu.id, id);
+          if (v.upgrade != PartCategory.cpu) continue;
+          final good = v.title.startsWith('Oyunlar akıcı;');
+          good ? smooth++ : rough++;
+          expect(
+            v.title.contains('yavaşlatıyor') || v.title.contains('geride'),
+            !good,
+            reason: '${cpu.id} $id',
+          );
+          // Never red while games run smoothly.
+          if (good) expect(v.tone, Tone.warn, reason: '${cpu.id} $id');
+        }
+      }
+      expect(smooth, greaterThan(0));
+      expect(rough, greaterThan(0));
     });
 
     test('buying tips stay out of the sentence itself', () {

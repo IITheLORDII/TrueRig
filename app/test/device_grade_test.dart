@@ -85,14 +85,14 @@ void main() {
     expect(find.byType(GradeDots), findsNothing);
   });
 
-  testWidgets('light theme: the advice button uses the readable primary', (
+  testWidgets('light theme: the advice button uses the readable violet', (
     tester,
   ) async {
     await pumpApp(tester, prefs: await prefsWith({'theme.mode': 'light'}));
     final tile = tester.widget<BigChoiceTile>(
       find.widgetWithText(BigChoiceTile, 'Bana bilgisayar öner'),
     );
-    expect(tile.color, AppTheme.light().colorScheme.primary);
+    expect(tile.color, AppPalette.light.accentAlt);
   });
 
   testWidgets('parts that do not fit: one verdict, every reason, no grades', (

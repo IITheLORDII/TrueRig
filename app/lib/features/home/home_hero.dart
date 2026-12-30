@@ -82,8 +82,9 @@ class HomeHeroCard extends ConsumerWidget {
                   label: 'Cihazım iyi mi?',
                   hint: _gradeHint(ref, kind, grade),
                   // The badge follows the grade: no green over a bad result.
+                  filled: true,
                   color: kind == null
-                      ? p.good
+                      ? scheme.primary
                       : toneColor(context, grade?.tone ?? Tone.bad),
                   trailing: grade == null ? null : GradeDots(grade: grade),
                   onTap: () => openMyReport(context, ref),
@@ -93,7 +94,7 @@ class HomeHeroCard extends ConsumerWidget {
                   icon: Icons.compare_arrows_rounded,
                   label: 'Hangisi daha iyi?',
                   hint: 'İki cihazı yan yana koy',
-                  color: kBrandViolet,
+                  color: p.accentAlt,
                   onTap: () => context.push('/compare'),
                 ),
                 const SizedBox(height: Space.m),
@@ -101,7 +102,7 @@ class HomeHeroCard extends ConsumerWidget {
                   icon: Icons.handyman_rounded,
                   label: 'Bilgisayarımı topla',
                   hint: _buildHint(ref.watch(buildProvider)),
-                  color: p.warn,
+                  color: p.accentAlt,
                   onTap: () => context.go('/devices?kind=pc'),
                 ),
                 const SizedBox(height: Space.m),
@@ -109,7 +110,7 @@ class HomeHeroCard extends ConsumerWidget {
                   icon: Icons.lightbulb_rounded,
                   label: 'Bana bilgisayar öner',
                   hint: 'Birkaç soruda doğru seçim',
-                  color: scheme.primary,
+                  color: p.accentAlt,
                   onTap: () => context.push('/advisor'),
                 ),
               ],

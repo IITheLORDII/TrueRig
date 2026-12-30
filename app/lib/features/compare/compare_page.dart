@@ -352,6 +352,7 @@ class _ComparePageState extends ConsumerState<ComparePage> {
           ),
           SecondaryButton(
             expand: true,
+            outlined: true,
             label: 'Başka bir ${_kindWord(kind)}',
             onPressed: () => _pickLeft(kind),
           ),

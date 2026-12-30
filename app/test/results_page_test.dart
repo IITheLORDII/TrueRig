@@ -267,7 +267,8 @@ void main() {
           // The part named by the verdict is the one to buy.
           expect(
             best.part.category,
-            v.title.startsWith('İşlemcin')
+            v.title.startsWith('İşlemcin') ||
+                    v.title.contains('ekran kartın daha fazlasını')
                 ? PartCategory.cpu
                 : PartCategory.gpu,
             reason: why,
