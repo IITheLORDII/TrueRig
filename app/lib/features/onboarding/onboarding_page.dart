@@ -8,7 +8,6 @@ import 'package:darbogaz/core/theme/app_theme.dart';
 import 'package:darbogaz/core/theme/tokens.dart';
 import 'package:darbogaz/core/widgets/buttons.dart';
 import 'package:darbogaz/core/widgets/cards.dart';
-import 'package:darbogaz/core/widgets/score_scale.dart';
 import 'package:darbogaz/features/device/device_page.dart';
 
 const _doneKey = 'onboarding.done';
@@ -46,7 +45,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
   final _pages = PageController();
   int _index = 0;
 
-  static const _count = 3;
+  static const _count = 2;
 
   @override
   void dispose() {
@@ -102,22 +101,6 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
                       'İki cihazı tarafsız ölçütlerle karşılaştırır.',
                     ],
                   ),
-                  _TourPage(
-                    icon: Icons.speed_rounded,
-                    title: 'Darboğaz nedir?',
-                    lines: const [
-                      'Zayıf parça, güçlü parçalardan gelen işi ancak kendi '
-                          'hızında işleyebilir.',
-                      'Bu, bilgi akışında dar bir boğaz oluşturur ve bütün '
-                          'bilgisayarı yavaşlatır.',
-                      'Yeşil iyi değer, sarı kabul edilebilir değer, '
-                          'kırmızı yüksek darboğaz demektir.',
-                    ],
-                    extra: Padding(
-                      padding: const EdgeInsets.only(top: Space.m),
-                      child: ScoreScale.bottleneck(context, 8),
-                    ),
-                  ),
                   _ChooseDevice(onChoose: (k) => _finish(add: k)),
                 ],
               ),
@@ -163,13 +146,11 @@ class _TourPage extends StatelessWidget {
     required this.icon,
     required this.title,
     required this.lines,
-    this.extra,
   });
 
   final IconData icon;
   final String title;
   final List<String> lines;
-  final Widget? extra;
 
   @override
   Widget build(BuildContext context) {
@@ -201,7 +182,6 @@ class _TourPage extends StatelessWidget {
               ],
             ),
           ),
-        ?extra,
       ],
     );
   }

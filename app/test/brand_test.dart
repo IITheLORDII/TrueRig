@@ -33,8 +33,6 @@ void main() {
     await pumpApp(tester, prefs: await prefsWith({'onboarding.done': false}));
     expect(find.text('TrueRig ne yapar?'), findsOneWidget);
     await tapText(tester, 'Devam');
-    expect(find.text('Darboğaz nedir?'), findsOneWidget);
-    await tapText(tester, 'Devam');
     await tapText(tester, 'Telefonum');
     expect(find.text('Telefonunu nasıl ekleyelim?'), findsOneWidget);
   });
@@ -77,10 +75,8 @@ void main() {
     tester.platformDispatcher.textScaleFactorTestValue = 1.5;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     await pumpApp(tester, prefs: await prefsWith({'onboarding.done': false}));
-    for (var i = 0; i < 2; i++) {
-      expect(tester.takeException(), isNull);
-      await tapText(tester, 'Devam');
-    }
+    expect(tester.takeException(), isNull);
+    await tapText(tester, 'Devam');
     expect(tester.takeException(), isNull);
   });
 }
